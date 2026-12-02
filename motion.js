@@ -70,13 +70,12 @@
     });
   }
 
-  // Hero: name and chrome first, then the two caption lines, then the prose. The bust only fades.
+  // Hero: name and chrome first, then the caption, then the prose. The bust only fades.
   var intro = document.querySelector(".intro");
   if (intro) {
     enter(".intro .who, .intro .cmd, .intro .intro__name", { trigger: intro, section: intro, y: y, stagger: 0 });
     enter(".intro__caption--roles", { trigger: intro, section: intro, delay: 0.08 });
-    enter(".intro__editor", { trigger: intro, section: intro, delay: 0.14 });
-    enter(".intro__prose p", { trigger: intro, section: intro, delay: 0.2, stagger: { each: 0.06 } });
+    enter(".intro__prose p", { trigger: intro, section: intro, delay: 0.16, stagger: { each: 0.06 } });
     fade(".intro__art", { trigger: intro, section: intro, duration: reduce ? 0.25 : 0.8, start: "top 100%" });
     if (!reduce) {
       gsap.to(".intro__art", {
@@ -132,7 +131,7 @@
     if (log.querySelectorAll(".ship__week").length) playGrid();
   }
 
-  // Contact: dome fades (and a slight parallax), then the prompt, portrait and body.
+  // Contact: the backdrop fades (and a slight parallax), then the prompt, portrait and body.
   var contact = document.getElementById("contact");
   if (contact) {
     fade("#contact .contact__bg", { trigger: contact, section: contact, duration: reduce ? 0.25 : 0.7 });

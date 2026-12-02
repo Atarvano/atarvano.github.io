@@ -2,10 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <script>document.documentElement.classList.add("js");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3f2ef" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      var KEY = "theme", t = null;
+      try { t = localStorage.getItem(KEY); } catch (e) {}
+      if (t !== "light" && t !== "dark") {
+        t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      var r = document.documentElement;
+      r.setAttribute("data-theme", t);
+      r.style.colorScheme = t;
+      var color = t === "light" ? "#f3f2ef" : "#000000";
+      var metas = document.querySelectorAll('meta[name="theme-color"]');
+      for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", color);
+    })();
+  </script>
   <title>Atarvano · Irvan, front end web developer</title>
   <meta name="description" content="Atarvano is the personal site of Irvan, a front end web developer. Pinned projects and recent public activity from GitHub.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,6 +50,9 @@
       </ul>
     </nav>
     <span class="bar__ed">zed</span>
+    <button type="button" class="bar__theme" data-theme-toggle aria-label="Switch to light theme">
+      <span aria-hidden="true">[</span><span class="bar__theme-name">light</span><span aria-hidden="true">]</span>
+    </button>
     <a class="bar__gh" href="https://github.com/Atarvano">github.com/Atarvano</a>
   </header>
 
@@ -143,8 +163,7 @@
       <p class="cmd" aria-hidden="true"><span class="dim">~ $</span> whoami</p>
       <h1 class="intro__name" id="name">Atarvano<span class="cursor" aria-hidden="true"></span></h1>
       <div class="intro__status">
-      <p class="intro__caption intro__caption--roles"><span class="intro__label">currently:</span> <span class="intro__role">Professional Vibecoder</span> <span class="intro__role"><span class="intro__sep" aria-hidden="true">|</span> Professional Larper</span></p>
-      <p class="intro__caption intro__editor"><span class="intro__label">editor:</span> Zed</p>
+      <p class="intro__caption intro__caption--roles"><span class="intro__role">Professional Larper</span> <span class="intro__role"><span class="intro__sep" aria-hidden="true">|</span> Professional Vibecoder</span></p>
       </div>
 
       <div class="intro__prose">
@@ -272,24 +291,25 @@
       <div class="tools enter">
         <h3 class="tools__label">Tools I use</h3>
         <ul class="tools__list">
-          <li><a href="https://zed.dev"><img src="assets/tools/zed.png" width="16" height="16" alt=""> Zed</a></li>
-          <li><a href="https://pen.dev"><img src="assets/tools/pen.png" width="16" height="16" alt=""> pen.dev</a></li>
-          <li><a href="https://openbot.run"><img src="assets/tools/openbot.svg" width="16" height="16" alt=""> OpenBot</a></li>
-          <li><a href="https://grok.com/product/bot"><img src="assets/tools/grok-bot.svg" width="16" height="16" alt=""> Grok Bot</a></li>
-          <li><a href="https://muse.ai"><img src="assets/tools/muse.svg" width="16" height="16" alt=""> Muse</a></li>
-          <li><a href="https://herdr.dev"><img src="assets/tools/herdr.png" width="16" height="16" alt=""> Herdr</a></li>
-          <li><a href="https://opencode.ai"><img src="assets/tools/opencode.svg" width="13" height="16" alt=""> OpenCode</a></li>
-          <li><a href="https://pi.dev"><img src="assets/tools/pi.svg" width="16" height="16" alt=""> Pi</a></li>
+          <li><a href="https://zed.dev"><img src="assets/tools/zed.png?v=13" class="tool__icon tool__icon--invert" width="16" height="16" alt=""> Zed</a></li>
+          <li><a href="https://pen.dev"><img src="assets/tools/pen.png?v=13" class="tool__icon" width="16" height="16" alt=""> pen.dev</a></li>
+          <li><a href="https://openbot.run"><img src="assets/tools/openbot.svg?v=13" class="tool__icon" width="16" height="16" alt=""> OpenBot</a></li>
+          <li><a href="https://grok.com/product/bot"><img src="assets/tools/grok-bot.svg?v=13" class="tool__icon tool__icon--invert" width="16" height="16" alt=""> Grok Bot</a></li>
+          <li><a href="https://muse.ai"><img src="assets/tools/muse.svg?v=13" class="tool__icon" width="16" height="16" alt=""> Muse</a></li>
+          <li><a href="https://herdr.dev"><img src="assets/tools/herdr.png?v=13" class="tool__icon" width="16" height="16" alt=""> Herdr</a></li>
+          <li><a href="https://opencode.ai"><img src="assets/tools/opencode.svg?v=13" class="tool__icon tool__icon--invert" width="13" height="16" alt=""> OpenCode</a></li>
+          <li><a href="https://pi.dev"><img src="assets/tools/pi.svg?v=13" class="tool__icon tool__icon--invert" width="16" height="16" alt=""> Pi</a></li>
         </ul>
       </div>
     </section>
 
     <!-- Contact: breaks out wide and closes the page with the ASCII self-portrait next to the call to write. -->
     <section class="sec sec--contact wide reveal" id="contact" aria-labelledby="contact-title">
-      <!-- Backdrop: halftone of a coffered dome with its oculus, also from @alimdesigner_'s post
-           (https://x.com/alimdesigner_/status/2126999882657603887). Grayscale, capped at #404040 so every line of text on it keeps AA. -->
-      <img class="contact__bg" src="assets/halftone-dome-1600.webp"
-           srcset="assets/halftone-dome-800.webp 800w, assets/halftone-dome-1600.webp 1600w" sizes="100vw"
+      <!-- Backdrop: photo 5 from @alimdesigner_'s "20 ascii backgrounds"
+           (https://x.com/alimdesigner_/status/2125890614646722855/photo/5). A vaulted hall with a shaft of light,
+           converted to grayscale and capped at #404040 so every line of text on it keeps AA. -->
+      <img class="contact__bg" src="assets/halftone-vault-1600.webp"
+           srcset="assets/halftone-vault-800.webp 800w, assets/halftone-vault-1600.webp 1600w" sizes="100vw"
            width="1600" height="900" alt="" aria-hidden="true" loading="lazy" decoding="async">
       <div class="sec__row enter">
         <p class="sec__label" aria-hidden="true"><span class="dim">$ </span>echo $EMAIL</p>

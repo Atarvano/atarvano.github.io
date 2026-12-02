@@ -1,8 +1,8 @@
 /* Atarvano v7, on the Axiom reference.
    Design read: personal developer profile for peers and recruiters, terminal-grade dark, dial ENERGY 2 / RHYTHM 3 / MOTION 1.
    Layout: one 680px reading column; the work rail goes full width, the quote plate and contact break out wider.
-   Why dark only: the owner chose Axiom, a dark-only terminal system. Why one mono family: Axiom sets every glyph in a mono;
-   IBM Plex Mono is its listed free substitute for BerkeleyMono.
+   Themes: the same Axiom neutrals, inverted for light (off-white paper, near-black ink). Follows prefers-color-scheme unless the visitor picks one.
+   Why one mono family: Axiom sets every glyph in a mono; IBM Plex Mono is its listed free substitute for BerkeleyMono.
    Identity motif: every section is a shell command with real output; navigation is a tmux status line at the bottom.
    Accent rule: ember marks "live or current" only (cursor, current nav window, featured repo marker, activity cells).
    Never text, never a CTA fill. */
@@ -20,6 +20,9 @@
   --ember: #da5c2c;
   --ember-2: #9a4321; /* activity levels: ember at lower intensity, data only */
   --ember-1: #5a2814;
+  --art: #404040;     /* intro ASCII backdrop; fog text on it is 5.0:1, paper 9.0:1 */
+  --art-dim: #202020; /* one step more receded, used on small phones */
+  --cell-empty: #191919;
 
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --radius: 2px;
@@ -34,6 +37,49 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --sec-gap: clamp(88px, 11vw, 144px);
   color-scheme: dark;
+}
+
+/* Light: invert the Axiom neutrals onto off-white paper and near-black ink.
+   Ember is darkened so the live * markers still pass 4.5:1 on paper and card surfaces. */
+:root[data-theme="light"] {
+  --void: #f3f2ef;
+  --carbon: #ecebe7;
+  --graphite: #e4e3df;
+  --iron: #c8c6bf;
+  --slate: #a8a69e;
+  --pewter: #8a8983;
+  --steel: #52524e;
+  --ash: #4a4a46;
+  --fog: #2e2e2c;
+  --paper: #141413;
+  --ember: #a84420;
+  --ember-2: #9a4321;
+  --ember-1: #5a2814;
+  --art: #c9c8c3;
+  --art-dim: #dddcd8;
+  --cell-empty: #ebebeb;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --void: #f3f2ef;
+    --carbon: #ecebe7;
+    --graphite: #e4e3df;
+    --iron: #c8c6bf;
+    --slate: #a8a69e;
+    --pewter: #8a8983;
+    --steel: #52524e;
+    --ash: #4a4a46;
+    --fog: #2e2e2c;
+    --paper: #141413;
+    --ember: #a84420;
+    --ember-2: #9a4321;
+    --ember-1: #5a2814;
+    --art: #c9c8c3;
+    --art-dim: #dddcd8;
+    --cell-empty: #ebebeb;
+    color-scheme: light;
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -57,6 +103,10 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+}
+html[data-theme="light"] body { -webkit-font-smoothing: auto; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) body { -webkit-font-smoothing: auto; }
 }
 h1, h2, h3, p, ol, ul, dl, dd, figure, blockquote, pre { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
@@ -120,6 +170,17 @@ a:active { color: var(--fog); }
   user-select: none; -webkit-user-select: none;
 }
 .bar .bar__gh { color: var(--fog); }
+.bar__theme {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 100%; min-width: 44px; margin: 0; padding: 0 10px;
+  border: 0; background: transparent;
+  color: var(--fog); font: inherit; font-size: inherit;
+  user-select: none; -webkit-user-select: none;
+  transition: color var(--t-hover) ease, background-color var(--t-hover) ease;
+}
+.bar__theme span:first-child,
+.bar__theme span:last-child { color: var(--steel); }
+.bar__theme:focus-visible { outline-offset: -3px; }
 
 /* ---------- Page grid: full / wide / col tracks ---------- */
 .page {
@@ -165,7 +226,7 @@ a.sec__meta::after { content: ""; position: absolute; inset: -14px -8px; } /* 44
   font-family: var(--mono);
   font-size: clamp(5px, 0.56vw, 8px);
   line-height: 1;
-  color: #404040; /* fog text on it is 5.0:1, paper 9.0:1 */
+  color: var(--art);
   white-space: pre;
   user-select: none;
   pointer-events: none;
@@ -347,7 +408,7 @@ a.sec__meta::after { content: ""; position: absolute; inset: -14px -8px; } /* 44
   display: block; width: var(--cell); height: var(--cell);
   border-radius: 3px;
 }
-.s0 { background: #191919; }
+.s0 { background: var(--cell-empty); }
 .s1 { background: #4a2212; }
 .s2 { background: #7a3418; }
 .s3 { background: #b34722; }
@@ -375,7 +436,7 @@ a.sec__meta::after { content: ""; position: absolute; inset: -14px -8px; } /* 44
 .langs__list li { font-variant-numeric: tabular-nums; }
 
 .page > .sec--contact { position: relative; isolation: isolate; padding-block: clamp(56px, 7vw, 96px); border-block: 1px solid var(--iron); }
-.contact__bg { grid-column: 1 / -1 !important; position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 30% 20%; }
+.contact__bg { grid-column: 1 / -1 !important; position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
 .contact { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 40px clamp(32px, 5vw, 72px); align-items: end; }
 .portrait { container-type: inline-size; border: 1px solid var(--iron); background: var(--carbon); padding: clamp(16px, 2vw, 28px); border-radius: var(--radius); }
 .ascii { font-family: var(--mono); font-size: 3.1cqi; line-height: 1.05; color: var(--fog); user-select: none; }
@@ -414,16 +475,16 @@ a.sec__meta::after { content: ""; position: absolute; inset: -14px -8px; } /* 44
 }
 @media (max-width: 560px) {
   /* Phones: the bust sits behind the top-right of the intro, smaller and one step darker. */
-  .intro__art { font-size: 4.2px; color: var(--iron); right: -40px; }
-  .bar { gap: 0; font-size: 0.75rem; }
-  .bar__session { padding-right: 6px; }
-  .bar__nav a { padding: 0 7px; }
-  .bar__ed { padding: 0 8px; }
+  .intro__art { font-size: 4.2px; color: var(--art-dim); right: -40px; }
+  .bar { gap: 4px; font-size: 0.75rem; }
+  .bar__session { padding-right: 4px; }
+  .bar__nav a { padding: 0 5px; }
+  .bar__ed { padding: 0 4px; }
+  .bar__theme { padding: 0 4px; }
   .bar__n { display: none; }
   .who { margin-bottom: 40px; }
   .intro__prose { font-size: 1rem; }
-  /* The roles caption no longer fits on one line: prompt plus two stacked roles, no dangling pipe. editor: Zed stays one line. */
-  .intro__caption--roles .intro__label { display: block; margin: 0 0 6px; }
+  /* Two roles no longer fit on one line with the pipe: stack them, no dangling separator. */
   .intro__caption--roles .intro__sep { display: none; }
   .intro__caption--roles .intro__role { display: block; }
   .rail__ctrl .sec__meta { display: none; }
@@ -450,6 +511,7 @@ a.sec__meta::after { content: ""; position: absolute; inset: -14px -8px; } /* 44
   .btn--ghost:hover { border-color: var(--paper); text-decoration: underline 1px; text-underline-offset: 0.28em; }
   .bar__nav a:hover { color: var(--paper); background: var(--carbon); text-decoration: underline 1px var(--steel); text-underline-offset: 0.28em; }
   .bar .bar__gh:hover { color: var(--paper); text-decoration: underline 1px var(--paper); text-underline-offset: 0.28em; }
+  .bar__theme:hover { color: var(--paper); background: var(--carbon); }
   a.sec__meta:hover { color: var(--paper); }
   .rail__btn:hover:not(:disabled) { border-color: var(--paper); background: var(--carbon); }
   .card--link:hover { border-color: var(--slate); background: var(--graphite); }
@@ -470,6 +532,10 @@ a.sec__meta::after { content: ""; position: absolute; inset: -14px -8px; } /* 44
 /* Increased contrast: lift the dimmest text and the hairlines one step. */
 @media (prefers-contrast: more) {
   :root { --ash: #b3b3b3; --steel: #8c8c8c; --iron: #4a4a4a; --slate: #6a6a6a; }
+  :root[data-theme="light"] { --ash: #3a3a38; --steel: #3f3f3c; --iron: #8e8d88; --slate: #6a6a66; }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]) { --ash: #3a3a38; --steel: #3f3f3c; --iron: #8e8d88; --slate: #6a6a66; }
+  }
 }
 
 /* ---------- Section entrances ---------- */
@@ -500,6 +566,28 @@ html.js .sec--contact.reveal:not(.is-in) .contact__bg { opacity: 0; }
   html.js .intro.reveal:not(.is-in) .intro__name,
   html.js .intro.reveal:not(.is-in) .intro__status,
   html.js .intro.reveal:not(.is-in) .intro__prose { transform: none; }
+}
+
+
+/* Light theme: invert the dark ASCII/halftone plates so they read as ink on paper.
+   White-on-dark tool marks flip with them; official colour marks (OpenBot lilac, Muse, Herdr, pen.dev) stay as they are. */
+html[data-theme="light"] .plate__img,
+html[data-theme="light"] .contact__bg { filter: invert(1); }
+html[data-theme="light"] .tool__icon--invert { filter: invert(1); }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) .plate__img,
+  html:not([data-theme]) .contact__bg { filter: invert(1); }
+  html:not([data-theme]) .tool__icon--invert { filter: invert(1); }
+}
+
+/* Colour transitions only when the visitor toggles — never on first paint. */
+html.is-theming,
+html.is-theming *:not(.cursor),
+html.is-theming *::before,
+html.is-theming *::after {
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out), outline-color 200ms var(--ease-out),
+    filter 200ms var(--ease-out), scrollbar-color 200ms var(--ease-out) !important;
 }
 
 @media print {

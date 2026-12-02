@@ -104,3 +104,37 @@
   // iOS Safari only paints :active (the press scale) once a touch listener exists on the document.
   document.addEventListener("touchstart", function () {}, { passive: true });
 })();
+
+
+(function () {
+  var KEY = "theme";
+  var root = document.documentElement;
+  var btn = document.querySelector("[data-theme-toggle]");
+  if (!btn) return;
+
+  function current() {
+    return root.getAttribute("data-theme") === "light" ? "light" : "dark";
+  }
+
+  function paint(theme, fromUser) {
+    root.setAttribute("data-theme", theme);
+    root.style.colorScheme = theme;
+    var color = theme === "light" ? "#f3f2ef" : "#000000";
+    var metas = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", color);
+    if (fromUser) { try { localStorage.setItem(KEY, theme); } catch (e) {} }
+    var next = theme === "light" ? "dark" : "light";
+    var name = btn.querySelector(".bar__theme-name");
+    if (name) name.textContent = next;
+    btn.setAttribute("aria-label", "Switch to " + next + " theme");
+    if (fromUser) {
+      root.classList.add("is-theming");
+      window.setTimeout(function () { root.classList.remove("is-theming"); }, 220);
+    }
+  }
+
+  paint(current(), false);
+  btn.addEventListener("click", function () {
+    paint(current() === "light" ? "dark" : "light", true);
+  });
+})();
