@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>document.documentElement.classList.add("js");</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <title>Atarvano · Irvan, front end web developer</title>
+  <meta name="description" content="Atarvano is the personal site of Irvan, a front end web developer. Pinned projects and recent public activity from GitHub.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
+  <script src="activity.js" defer></script>
+  <script src="motion.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- v7 layout: one reading column with sections that break out wider when their content needs room.
+       Navigation is a tmux status line pinned to the bottom of the screen, where tmux keeps it. -->
+  <header class="bar">
+    <a class="bar__session" href="#top" aria-label="Atarvano, back to top"><span aria-hidden="true">[</span>atarvano<span aria-hidden="true">]</span></a>
+    <nav class="bar__nav" aria-label="Sections">
+      <ul>
+        <li><a href="#work" data-win="work"><span class="bar__n" aria-hidden="true">1:</span>work</a></li>
+        <li><a href="#readme" data-win="readme"><span class="bar__n" aria-hidden="true">2:</span>readme</a></li>
+        <li><a href="#log" data-win="log"><span class="bar__n" aria-hidden="true">3:</span>log</a></li>
+        <li><a href="#contact" data-win="contact"><span class="bar__n" aria-hidden="true">4:</span>contact</a></li>
+      </ul>
+    </nav>
+    <span class="bar__ed">zed</span>
+    <a class="bar__gh" href="https://github.com/Atarvano">github.com/Atarvano</a>
+  </header>
+
+  <main id="main" class="page">
+
+    <!-- Intro: identity row, the handle as the one big typographic moment, then plain prose with inline links. -->
+    <section class="intro reveal" aria-labelledby="name">
+      <!-- Background art: a halftone from @alimdesigner_'s "20 halftone backgrounds, use them in your projects"
+           (https://x.com/alimdesigner_/status/2126999882657603887), the laurel-crowned bust, re-drawn as 130 columns of ASCII text.
+           Decorative, so hidden from screen readers. Glyphs are #404040 (one step darker on phones), so all text over them keeps AA. -->
+      <pre class="intro__art" aria-hidden="true">                                                       .-:
+                                                    :-+*=
+                                              .: -=+=+*-        ...  :.
+                                             :-=+*++**+         -::::::.
+                                           .=+=+****=            .:..:-:.
+                                          :=+*=****:        .    .:::.....::
+                                      .  .+**++#*-      ::-=+==-::. ..   ..:.
+                                     .: :=+++*=.          -=+*+-:::..       -:      .
+                                    .:--==:.   .            :::=-:..         :.     .
+                                   .:-.     :=++-                .     .      =:
+                                   ..      =**=    ---:--:..:-:.          .          .
+                                . .::    -++-.    -+**+--.++++-:  ...   .:.        :
+                                :. .:   :--.::   +**#%#+-.*##*=: --:       ==.               .
+                                :: .-     :**=: :*####*=. +**=:      =-.
+                               ..  +-    *##+::. ++==-.    .:       =*+--
+                                  =+   .===+-:  =#*=:       :.      -+=:-:=
+                                 ..    *-..:   =%%%*+++###**+=-:    .::.   .
+                                      =-   .  +%%%%%%%%%%%##*+=-::---:.    ==
+                             :       ::::.==*%%%%%%%%%%%%%##*++==+++=:  .-=-.
+                              :     .- .-#%%%%%%%%%%%%%%%%%##******=:    :.
+                              :: .  =.  +%%%%%%%%%%%%%%%%%%####***+:      .. .-:
+                              :::. :+-:=#%%%%%%%%%%%%%%%%########*=.        :==-
+                              .-:  ===+#%%%%%%%%%%%%%%%####%%%###+-.
+                               ::  .  :#%%%%%%%%%%%%%%#*++=--=----:.
+                                ..    :#%%%%%%%%%%#*=:        ..                 .
+                                     .+%%%%%#*#%%#=                            .:-
+                                     =##+-:.::#%%*:          .                 ::
+                                 .   =-       *%%*          -=.                ..
+                                     =+.      *%#-         =+-.      ...
+                                   :+-: .:   +%%+.      .:+**=:.  .:=**+:       -:
+                                   :=.    +++%%#-    . .=#####*****###*=:       .
+                                    :    =*+*%%=    ..:-+#%%%%%%%%%%#+-:
+                                        .+**#%*-     .:=*%%%%%%%%%#*=:.
+                                       +*+*#%%*:     .:+#%%%%%%%*+=-.
+                                       *%%%%%#=    .. :*%%%%%%%#*=:.
+                                      :%%%##*-     .  .*%%%%###*+-.
+                                      =#%%=            :#%%###*=-.
+                                      -*#%%:            *###**+=:.
+                                      .=#%%*-.         =#%%##*+=:.
+                                       -*##*%#=       -+*###*++-:.
+                                       .*##%%#*-:   .::::-++=---.
+                                        +#%%#=..          :=-..:.
+                                        =#%*=.-==+**+-.   .--...
+                                        :##- +#*+=-:.   .-+*+-.
+                                         *#+*=.         .:-=+-.
+                                         =#%%*-:=**++==--:::::.
+                                         -*#%##%%%%%%###*++=--.
+                                          =#%%%%%%%%#*+===-::.
+                                          :*###*--+*=-:.
+                                           =+++-..-:.
+                                            -:.
+
+
+                                              +#-
+                                             .#%%*
+                                             =%%%%#:
+                                             *%%%%%#-
+                                            .#%%%%%%#+.
+                     :::..--                :%%%%%%%%#+:
+                   -*##**##=                =%%%%%%%%##+=-.
+        .:--:.=******#####+.    .-:.      :*%%%%%%%%%%#*===-:
+    .-+*#%%+--==*#%%##%%#+:          :-+*##%%%%%%%%%%%%#+===-:.
+  :+####%%###+====+%%##%+      =: .=*####%%%%%%%%%%%%%%#*+--==-:.
+:+####%%%%%%%%%%%##*#*=*=    :=: .+#%%%%%##%%%%%%%%%%%%##*====--:.
++*#%%%%%%%%%######+---:::-==+**: =**%%%####%%%%%%%%%%%%%#*+----:..
+  .-=+*####*+===-..:--::::-=+***+*%++###*#%%%%%%%%%%%%%##*+=:.:::..
+   .:--===-.  .-.==+==+-. .--:=+*+**=+##*#%%%%%%%%%%%%###**=:. .::..     ...
+.=+=--==+*##*++-=**####*++==--:-+:-++=+###%%%%%%%%%%%%%###*+-.    .      :-:
+##*+--   .    -**######++**=-===:    :+##%%%%%%%%%%%%%%####*+-.         -+=:
+=:. :=+*+.     -++*****==**+=:        :**#%%%%%%%%%%%%%%%####+:    ...:-+*+-
+=+*####%+-==.  .:               .   :=***###%%%%%%%%%%#%%##%#*=:   .:=+*##*-
+%%%%##%%#=.   .*=+..         +++##*++*##%%%%%%%##%%%%####*####*+:   :=*#%#*:
+%%##%%%#=    .#***=+       :+#%*+#%#**######%%%%%%%###########*+:.  .=*###+.
+%%%%%%%+     *##%+++  -:.*: *%%%+.-#%#######****###########***+-.    :=*##+.                                :.
+%%%%%%+     +#*%#=*#  ++ ++:-#%%%*.:=##########***+=+*###*#++++=-.  .:-==+-.  -==-:...                      :-.
+%%%%%+     -###%*-*#- =+  *=:+%%%%*:==+%%%########+---===*#*####*+--:::-=--::-+*+=-:...                     :=-.
+%%%%*:    .###%%+:*%#=:.  =*-=#%%%%*-++=*%%##*####***+++++++*****###**=-::.-=+++++-.....             ..     :=+-
+%%%#:    .+%%#%%+-#%#+.    *+=#%%%%%*:+#=-*#%%###########*===+++++******++--+*###+:   -=    .:       -      .-++.
+%%%=    :-#%%%%#+-#%#+:    =#**%%%%%%+:+#+ .+#%%#**###*###**++====-----===+=:-+++=:.  -+.  .--      :.     .:-+*-
+%#=    --*%%#%%#=-#%#+:     *#**%%##%#+.=#*:  -*#######***####*++=-::::::::...      ...:.  :=:    .=-     .-::=*=
+%+     -=####%%#==#%%=.     -####%%####+:-**=    :+*###****+**##*++==-:..    ..                   -=     :=-:.-+=
+#:    :=*#**%%%#=+#%%+:     :*%###%%#%%%*::*#*.      :-=++***+++*****+-:...:=+=                          .:.  .=-
+*     =+#***#%#+-+#%#+:     .=##*##%%%%%#+.:*#*:          :-=====++++++*+*+++=-.                               +-
+=     -*#**#%%#+-+#%*-:     .=*%#*##%%##%#=..*#+:             ..:--=+***###*+**-                               +=.
+-     -##**##**+=+###+:      =*#####%%###%#=..+**-                .:-===+#+:.:.                                :-
+.     =%#**#*+*+==###*-.     -*+##*###%#*#%#+. =**-                   .:::-:.                                   -
+      +#*+*#*=*+==*##*=.     -***#***#%%#*###+:.=**=.   .                   ....                                :
+     .##***##++=-=*##*=.     .=***#*+*#%#*****-  -++-:   .:                                                    ..
+     =###***++=--=##%#+:      :+*+##**#%%#***#*=. :+++=-  .:::.                                               .::
+     +##*++*++=--=##%#+:      :+***#***####++*#*-  :=+*+=:  :=+=:                                             :=:</pre>
+      <div class="intro__inner">
+      <div class="who">
+        <img class="who__avatar" src="assets/avatar-atarvano.jpg" width="56" height="56" fetchpriority="high"
+             alt="Atarvano's GitHub avatar: an illustrated character with dark hair and round glasses">
+        <p class="who__text"><span class="who__name">Irvan</span><span class="who__role">Front end web developer <span class="dim" aria-hidden="true">·</span> @Atarvano</span></p>
+      </div>
+
+      <p class="cmd" aria-hidden="true"><span class="dim">~ $</span> whoami</p>
+      <h1 class="intro__name" id="name">Atarvano<span class="cursor" aria-hidden="true"></span></h1>
+      <div class="intro__status">
+      <p class="intro__caption intro__caption--roles"><span class="intro__label">currently:</span> <span class="intro__role">Professional Vibecoder</span> <span class="intro__role"><span class="intro__sep" aria-hidden="true">|</span> Professional Larper</span></p>
+      <p class="intro__caption intro__editor"><span class="intro__label">editor:</span> Zed</p>
+      </div>
+
+      <div class="intro__prose">
+        <p>Hi, my name is Irvan and I'm a front end web developer. My stack is JavaScript, React, HTML and CSS, with Tailwind CSS, Bootstrap, Node.js and Git around them, and Zed as the editor.</p>
+        <p>The code lives on <a href="https://github.com/Atarvano">GitHub</a>: 40 public repos since June 2023. The latest pinned one is <a href="https://vanompp.cyou">vanompp</a>. You can also <a href="#contact">write to me</a>.</p>
+      </div>
+      </div>
+    </section>
+
+    <!-- Work: a full-width rail that scrolls sideways and starts on the reading column's left edge. -->
+    <section class="sec sec--work full reveal" id="work" aria-labelledby="work-title">
+      <div class="sec__row enter">
+        <h2 class="sec__label" id="work-title"><span class="dim" aria-hidden="true">$ </span>ls -l ~/pinned</h2>
+        <div class="rail__ctrl">
+          <span class="sec__meta">4 pinned</span>
+          <button class="rail__btn" type="button" data-dir="-1" aria-controls="rail" aria-label="Previous project"><span aria-hidden="true">&lt;</span></button>
+          <button class="rail__btn" type="button" data-dir="1" aria-controls="rail" aria-label="Next project"><span aria-hidden="true">&gt;</span></button>
+        </div>
+      </div>
+
+      <!-- Same four repos as github.com/Atarvano. vanompp gets the wide card: it is the only one with a full description and a live site. -->
+      <ol class="rail" id="rail" tabindex="0" aria-label="Pinned projects, scroll sideways">
+        <li class="card card--feature">
+          <p class="card__path"><span class="star" aria-hidden="true">*</span> Atarvano/vanompp <span class="dim">· latest pinned</span></p>
+          <h3 class="card__name card__name--big"><a href="https://github.com/Atarvano/vanompp">vanompp</a></h3>
+          <p class="card__desc">A lightweight Laragon/XAMPP Lite designed for students, especially vocational high school (RPL/PPLG) and first-year university students. It provides a simple, ready-to-use local development environment for learning and building web applications with PHP, MySQL, and Apache.</p>
+          <dl class="card__meta">
+            <div><dt>language</dt><dd><span class="sw" aria-hidden="true"></span>Rust</dd></div>
+            <div><dt>forks</dt><dd>1</dd></div>
+            <div><dt>created</dt><dd><time datetime="2026-08-04">4 Aug 2026</time></dd></div>
+            <div><dt>last push</dt><dd><time datetime="2026-08-18">18 Aug 2026</time></dd></div>
+          </dl>
+          <p class="card__links"><a class="btn btn--ghost" href="https://vanompp.cyou">Visit vanompp.cyou</a></p>
+        </li>
+        <li class="card card--link">
+          <p class="card__path">Atarvano/UangKas</p>
+          <h3 class="card__name"><a href="https://github.com/Atarvano/UangKas">UangKas</a></h3>
+          <p class="card__desc"><span lang="id">UangKas - Solusi Uang Kas Digital</span></p>
+          <dl class="card__meta">
+            <div><dt>language</dt><dd><span class="sw" aria-hidden="true"></span>PHP</dd></div>
+            <div><dt>stars</dt><dd>2</dd></div>
+            <div><dt>last push</dt><dd><time datetime="2025-06-04">4 Jun 2025</time></dd></div>
+          </dl>
+        </li>
+        <li class="card card--link">
+          <p class="card__path">Atarvano/BijakOsis</p>
+          <h3 class="card__name"><a href="https://github.com/Atarvano/BijakOsis">BijakOsis</a></h3>
+          <p class="card__desc card__desc--none">No description on GitHub yet.</p>
+          <dl class="card__meta">
+            <div><dt>language</dt><dd><span class="sw" aria-hidden="true"></span>Blade</dd></div>
+            <div><dt>forks</dt><dd>2</dd></div>
+            <div><dt>last push</dt><dd><time datetime="2025-10-13">13 Oct 2025</time></dd></div>
+          </dl>
+        </li>
+        <li class="card card--link">
+          <p class="card__path">Atarvano/qwen-account-creator</p>
+          <h3 class="card__name"><a href="https://github.com/Atarvano/qwen-account-creator">qwen-account-creator</a></h3>
+          <p class="card__desc card__desc--none">No description on GitHub yet.</p>
+          <dl class="card__meta">
+            <div><dt>language</dt><dd><span class="sw" aria-hidden="true"></span>JavaScript</dd></div>
+            <div><dt>stars</dt><dd>1</dd></div>
+            <div><dt>last push</dt><dd><time datetime="2026-03-14">14 Mar 2026</time></dd></div>
+          </dl>
+        </li>
+      </ol>
+    </section>
+
+    <!-- README: quote plate breaks out wider; stack and languages return to the reading column. -->
+    <section class="sec sec--readme reveal" id="readme" aria-labelledby="readme-title">
+      <div class="sec__row enter">
+        <h2 class="sec__label" id="readme-title"><span class="dim" aria-hidden="true">$ </span>cat README.md</h2>
+        <a class="sec__meta" href="https://github.com/Atarvano/Atarvano">source</a>
+      </div>
+
+      <!-- Halftone background by @alimdesigner_, from "20 halftone backgrounds, use them in your projects":
+           https://x.com/alimdesigner_/status/2126999882657603887
+           Converted to grayscale and darkened to sit in the Axiom neutrals. A classical bust next to a quote; decorative, so alt="". -->
+      <div class="plate wide enter" style="--d:80ms">
+        <img class="plate__img" src="assets/halftone-bust-1400.webp"
+             srcset="assets/halftone-bust-720.webp 720w, assets/halftone-bust-1400.webp 1400w"
+             sizes="(max-width: 720px) calc(100vw - 40px), 1080px"
+             width="1400" height="651" alt="" loading="lazy" decoding="async">
+        <blockquote class="quote">
+          <p>&ldquo;Without Larping, Life would be a mistake&rdquo;</p>
+        </blockquote>
+      </div>
+
+      <div class="stack enter" style="--d:140ms">
+        <h3 class="mini"><span class="dim" aria-hidden="true">$ </span>ls ~/stack</h3>
+        <ul class="stack__list">
+          <li>JavaScript</li><li>React</li><li>HTML</li><li>CSS</li><li>Tailwind CSS</li><li>Bootstrap</li><li>Node.js</li><li>Git</li><li><span class="dim">editor</span> Zed</li>
+        </ul>
+      </div>
+
+      <!-- Counts are the primary language GitHub reports for each of the 40 public repos (snapshot 1 Dec 2026). -->
+      <div class="langs enter" style="--d:200ms">
+        <h3 class="mini"><span class="dim" aria-hidden="true">$ </span>languages across 40 public repos</h3>
+        <ol class="langs__list">
+          <li style="--n:8"><span class="langs__name">PHP</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">8</span></li>
+          <li style="--n:6"><span class="langs__name">HTML</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">6</span></li>
+          <li style="--n:6"><span class="langs__name">JavaScript</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">6</span></li>
+          <li style="--n:3"><span class="langs__name">CSS</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">3</span></li>
+          <li style="--n:2"><span class="langs__name">Astro</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">2</span></li>
+          <li style="--n:2"><span class="langs__name">TypeScript</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">2</span></li>
+          <li style="--n:6"><span class="langs__name">Other</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">6</span></li>
+        </ol>
+        <p class="langs__note">Other: Svelte, Rust, Go, Blade, Dart, one each. 8 repos report no language.</p>
+      </div>
+    </section>
+
+    <!-- Log: built in the browser from the GitHub public events API, which covers the last 90 days. -->
+    <section class="sec sec--log reveal" id="log" aria-labelledby="log-title">
+      <div class="sec__row enter">
+        <h2 class="sec__label" id="log-title"><span class="dim" aria-hidden="true">$ </span>git log --since=90.days</h2>
+        <a class="sec__meta" href="https://github.com/Atarvano">@Atarvano</a>
+      </div>
+
+      <div class="log" data-user="Atarvano">
+        <p class="log__total enter" style="--d:60ms"><b class="log__big">&hellip;</b> <span class="log__unit">public events in the last 90 days</span></p>
+        <div class="log__chart enter" style="--d:120ms">
+          <div class="graph" aria-hidden="true">
+            <div class="graph__months"></div>
+            <div class="graph__body">
+              <div class="graph__days"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+              <div class="graph__cells"></div>
+            </div>
+          </div>
+          <div class="log__aside">
+            <ul class="log__types"></ul>
+            <div class="graph__legend" aria-hidden="true">
+              <span>less</span><i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i><span>more</span>
+            </div>
+          </div>
+        </div>
+        <p class="log__status enter" style="--d:160ms" role="status"><span aria-hidden="true">$ </span>fetching public activity from GitHub&hellip;</p>
+        <noscript><p class="log__status">See recent activity on <a href="https://github.com/Atarvano">github.com/Atarvano</a>.</p></noscript>
+        <ol class="log__list" aria-label="Latest public events"></ol>
+      </div>
+    </section>
+
+    <!-- Contact: breaks out wide and closes the page with the ASCII self-portrait next to the call to write. -->
+    <section class="sec sec--contact wide reveal" id="contact" aria-labelledby="contact-title">
+      <!-- Backdrop: halftone of a coffered dome with its oculus, also from @alimdesigner_'s post
+           (https://x.com/alimdesigner_/status/2126999882657603887). Grayscale, capped at #404040 so every line of text on it keeps AA. -->
+      <img class="contact__bg" src="assets/halftone-dome-1600.webp"
+           srcset="assets/halftone-dome-800.webp 800w, assets/halftone-dome-1600.webp 1600w" sizes="100vw"
+           width="1600" height="900" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <div class="sec__row enter">
+        <p class="sec__label" aria-hidden="true"><span class="dim">$ </span>echo $EMAIL</p>
+      </div>
+      <div class="contact">
+        <figure class="portrait enter" style="--d:80ms" role="img" aria-label="Atarvano's GitHub avatar, an illustrated face with dark hair and round glasses, drawn in ASCII characters">
+        <pre class="ascii" aria-hidden="true">           <span class="h">::::::::::::</span>
+        <span class="h">:::::::::::::::::::</span>
+     <span class="h">:::::::::::::::::::::::::</span>
+  <span class="h">:::::::::::::::::::::::::::::::</span>
+<span class="h">:::::::::::::::::::::::::::::::::::</span>  <span class="h">::</span>
+<span class="h">::::::::::::::::::::::::::::::::::::</span> <span class="h">::::</span>
+<span class="h">::::::::::::::::::::::::::::::::::::::::::</span>
+<span class="h">::::::::::::::::::::::::::::::::::::::::::</span>
+<span class="h">:::</span> <span class="h">:::::::::::::::::::::::::::::::::::::::</span>
+<span class="h">:</span>  <span class="h">:::::::::::::</span><span class="e">==+++</span><span class="h">:::::::::::::::::::::::::</span>
+  <span class="h">:::::::::</span><span class="e">=++</span><span class="k">*</span>###<span class="k">*</span><span class="e">=</span><span class="h">:::::::::::::::::::::::::::::</span>
+ <span class="h">::::::</span><span class="e">=+</span><span class="k">*</span>########<span class="e">=</span><span class="h">::::</span><span class="e">====</span><span class="h">:::::::::::::::::::::::</span>
+ <span class="h">:::</span><span class="e">+</span><span class="k">*</span>###########<span class="e">++</span><span class="k">**</span>##<span class="e">+=</span><span class="h">:::::::</span><span class="e">=++</span><span class="h">::::::::::::::::</span>
+ <span class="h">:</span> <span class="e">+</span>####<span class="k">*</span><span class="e">+++++</span><span class="k">*</span>#######<span class="e">+===++++</span><span class="k">*</span>#<span class="k">*</span><span class="e">=</span><span class="h">:</span><span class="e">==</span><span class="h">::::::::::::</span>
+  <span class="e">=</span>###<span class="e">+</span><span class="h">:</span><span class="e">==++++=</span><span class="h">:</span><span class="e">=</span><span class="k">*</span>##############<span class="e">+</span><span class="k">*</span>##<span class="k">*</span><span class="h">:::::::::::::</span>
+ <span class="h">:</span><span class="e">==+==+</span>###<span class="k">*</span><span class="e">+</span><span class="k">*</span>#<span class="k">*</span><span class="e">+</span><span class="h">:</span><span class="e">+</span>##################<span class="e">=</span><span class="h">::::::::::::</span>
+ <span class="e">+</span><span class="k">*</span><span class="e">+</span><span class="h">:</span><span class="e">=</span>####<span class="e">+</span>   <span class="k">*</span>##<span class="e">+</span><span class="h">:</span><span class="e">+</span>#######<span class="k">*</span><span class="e">+++++</span><span class="k">*</span>###<span class="k">*</span><span class="h">:::::::::::::</span>
+<span class="e">+</span>##<span class="e">+</span><span class="h">:</span><span class="e">+</span>####<span class="h">:</span>   <span class="k">*</span>###<span class="h">:</span><span class="e">=</span>####<span class="k">*</span><span class="e">=</span><span class="h">:</span><span class="e">=++++===+</span>##<span class="e">+</span><span class="h">::::::::::::</span>
+###<span class="e">+</span><span class="h">:</span><span class="k">*</span>###<span class="e">+</span>   <span class="e">=</span>####<span class="h">::::</span><span class="e">=+</span><span class="h">:</span><span class="e">=</span><span class="k">*</span>##<span class="k">*</span><span class="e">+</span><span class="k">*</span>##<span class="k">*</span><span class="e">=</span><span class="h">:</span><span class="k">*</span>#<span class="e">+</span><span class="h">:::::::::::</span>
+###<span class="k">*</span><span class="h">:</span><span class="e">=</span>###<span class="e">=</span>   <span class="e">+</span>###<span class="e">+</span><span class="h">:</span><span class="k">*</span>#<span class="k">*</span><span class="e">=</span><span class="h">:</span><span class="e">+</span>###<span class="k">*</span>   <span class="e">+</span>###<span class="e">=</span><span class="h">:</span>##<span class="k">*</span><span class="h">::::::::::</span>
+####<span class="e">+</span><span class="h">:</span><span class="e">=</span><span class="k">*</span>#<span class="e">+==+</span>##<span class="k">*</span><span class="e">=</span><span class="h">:</span><span class="e">+</span>###<span class="e">+</span><span class="h">:</span>####<span class="e">=</span>   <span class="e">+</span>###<span class="e">+</span><span class="h">:</span><span class="e">+</span>#<span class="k">*</span><span class="h">::::</span>  <span class="h">:::</span>
+#<span class="k">*****</span><span class="e">+</span><span class="h">:</span><span class="e">=+++++=</span><span class="h">:</span><span class="e">+</span><span class="k">*</span>####<span class="e">==</span>###<span class="k">*</span>   <span class="h">:</span>####<span class="e">+</span><span class="h">::</span><span class="e">==</span><span class="h">:</span> <span class="h">:::::</span>
+#<span class="k">*****</span>##<span class="k">*</span><span class="e">+++++</span><span class="k">*</span>#######<span class="e">+</span><span class="h">:</span><span class="k">*</span>##<span class="e">+</span>   <span class="e">+</span>####<span class="e">==</span>#<span class="k">*</span><span class="e">=</span><span class="h">:</span>   <span class="h">:</span>
+###<span class="k">****</span>################<span class="e">+</span><span class="h">:</span><span class="e">+</span>#<span class="k">*</span><span class="e">==+</span>###<span class="k">*</span><span class="e">==</span>###<span class="h">:</span>     <span class="h">:</span>
+########################<span class="e">+=</span><span class="h">:</span><span class="e">=+++++==+</span>###<span class="e">+</span>  <span class="h">:</span>
+###########################<span class="k">*</span><span class="e">+++++</span><span class="k">*</span>#####<span class="e">=</span><span class="h">:</span><span class="e">+=</span>
+<span class="k">*</span>#############################<span class="k">******</span>###<span class="e">+</span>##<span class="e">+</span>
+<span class="h">:</span><span class="e">+</span>############################<span class="k">******</span>######<span class="e">=</span>
+<span class="h">::</span><span class="e">+</span>######################################<span class="e">=</span>
+<span class="h">::::</span><span class="e">+</span>#################################<span class="k">*</span><span class="e">+</span><span class="h">:</span>
+<span class="h">::::::</span><span class="e">+</span>###########################<span class="k">*</span><span class="e">=</span><span class="h">::</span>
+<span class="h">::::::::</span><span class="e">=+</span>######################<span class="e">+=</span>
+<span class="h">:::::::::::</span><span class="e">=++</span><span class="k">*</span>#############<span class="k">*</span><span class="e">+=</span><span class="h">:</span></pre>
+          <figcaption aria-hidden="true">avatar.png <span class="dim">|</span> rendered as text, 64 cols</figcaption>
+        </figure>
+        <div class="contact__body enter" style="--d:140ms">
+          <h2 class="contact__title" id="contact-title">Write to me<span class="cursor cursor--still" aria-hidden="true"></span></h2>
+          <p class="contact__email"><a href="mailto:irvanheldyfauzan96@gmail.com">irvanheldyfauzan96@gmail.com</a></p>
+          <p class="contact__alt">Until that is filled in, the fastest way to reach me is GitHub.</p>
+          <a class="btn btn--solid" href="https://github.com/Atarvano">Find me on GitHub</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot reveal">
+    <p><span class="dim" aria-hidden="true">~ $ </span>exit <span class="dim">&middot;</span> &copy; 2026 Atarvano</p>
+    <a href="#top">back to top</a>
+  </footer>
+
+
+</body>
+</html>
