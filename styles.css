@@ -322,6 +322,8 @@ a.sec__meta::after { content: ""; position: absolute; inset: -14px -8px; } /* 44
 }
 .ship__unit { font-size: 1rem; color: var(--fog); }
 .ship__grid-wrap {
+  /* Start on the reading column, then use the space to the right so the year can sit flush with the heading. */
+  grid-column: col-start / full-end;
   margin-top: 28px; min-width: 0;
   overflow-x: auto; overscroll-behavior-x: contain;
   scrollbar-width: thin; scrollbar-color: var(--slate) transparent;
