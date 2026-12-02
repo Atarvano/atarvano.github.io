@@ -255,33 +255,32 @@
       </div>
     </section>
 
-    <!-- Log: built in the browser from the GitHub public events API, which covers the last 90 days. -->
+    <!-- Shipping: contribution calendar baked from GitHub (assets/contributions.json), last year ending 2 Dec 2026. -->
     <section class="sec sec--log reveal" id="log" aria-labelledby="log-title">
-      <div class="sec__row enter">
-        <h2 class="sec__label" id="log-title"><span class="dim" aria-hidden="true">$ </span>git log --since=90.days</h2>
-        <a class="sec__meta" href="https://github.com/Atarvano">@Atarvano</a>
+      <div class="ship__row enter">
+        <h2 class="ship__title" id="log-title">Shipping in public</h2>
+        <a class="ship__handle" href="https://github.com/Atarvano">@Atarvano</a>
       </div>
 
-      <div class="log" data-user="Atarvano">
-        <p class="log__total enter" style="--d:60ms"><b class="log__big">&hellip;</b> <span class="log__unit">public events in the last 90 days</span></p>
-        <div class="log__chart enter" style="--d:120ms">
-          <div class="graph" aria-hidden="true">
-            <div class="graph__months"></div>
-            <div class="graph__body">
-              <div class="graph__days"><span>Mon</span><span>Wed</span><span>Fri</span></div>
-              <div class="graph__cells"></div>
-            </div>
-          </div>
-          <div class="log__aside">
-            <ul class="log__types"></ul>
-            <div class="graph__legend" aria-hidden="true">
-              <span>less</span><i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i><span>more</span>
-            </div>
-          </div>
-        </div>
-        <p class="log__status enter" style="--d:160ms" role="status"><span aria-hidden="true">$ </span>fetching public activity from GitHub&hellip;</p>
-        <noscript><p class="log__status">See recent activity on <a href="https://github.com/Atarvano">github.com/Atarvano</a>.</p></noscript>
-        <ol class="log__list" aria-label="Latest public events"></ol>
+      <p class="ship__count enter"><b class="ship__n">1,810</b> <span class="ship__unit">contributions in the last year</span></p>
+
+      <div class="ship__grid-wrap enter wide">
+        <div class="ship__grid" role="img" aria-label="1,810 GitHub contributions in the last year"></div>
+        <noscript><p class="ship__note">The grid is drawn from a saved copy of the GitHub contribution calendar. See it live on <a href="https://github.com/Atarvano">github.com/Atarvano</a>.</p></noscript>
+      </div>
+
+      <div class="tools enter">
+        <h3 class="tools__label">Tools I use</h3>
+        <ul class="tools__list">
+          <li><a href="https://zed.dev"><img src="assets/tools/zed.png" width="16" height="16" alt=""> Zed</a></li>
+          <li><a href="https://pen.dev"><img src="assets/tools/pen.png" width="16" height="16" alt=""> pen.dev</a></li>
+          <li><a href="https://open.bot"><img src="assets/tools/openbot.svg" width="16" height="16" alt=""> OpenBot</a></li>
+          <li><a href="https://grok.com/product/bot"><img src="assets/tools/grok-bot.svg" width="16" height="16" alt=""> Grok Bot</a></li>
+          <li><a href="https://dev.meta.ai/products/muse-code"><img src="assets/tools/muse.png" width="16" height="16" alt=""> Muse Code</a></li>
+          <li><a href="https://herdr.dev"><img src="assets/tools/herdr.png" width="16" height="16" alt=""> Herdr</a></li>
+          <li><a href="https://opencode.ai"><img src="assets/tools/opencode.svg" width="13" height="16" alt=""> OpenCode</a></li>
+          <li><a href="https://pi.dev"><img src="assets/tools/pi.svg" width="16" height="16" alt=""> Pi</a></li>
+        </ul>
       </div>
     </section>
 

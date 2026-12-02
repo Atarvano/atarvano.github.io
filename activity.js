@@ -1,168 +1,43 @@
-// Live public activity from the GitHub REST API (it returns up to the last 90 days of public events).
-// Anonymous requests are limited to 60 an hour per visitor IP, so the error state links to the profile
-// instead of showing stale or invented data.
+// Contribution calendar: the baked file is written from GitHub's contributionsCollection
+// (last year, ending the day the file was generated). No token is used in the browser.
 (function () {
-  var root = document.querySelector(".log");
-  if (!root) return;
-  var user = root.dataset.user;
-  var profile = "https://github.com/" + user;
-  var cells = root.querySelector(".graph__cells");
-  var months = root.querySelector(".graph__months");
-  var big = root.querySelector(".log__big");
-  var unit = root.querySelector(".log__unit");
-  var types = root.querySelector(".log__types");
-  var status = root.querySelector(".log__status");
-  var list = root.querySelector(".log__list");
-  var DAYS = 90;
-  var DAY = 86400000;
-
-  var dayFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+  var grid = document.querySelector(".ship__grid");
+  if (!grid) return;
+  var countEl = document.querySelector(".ship__n");
   var fullFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  var monFmt = new Intl.DateTimeFormat("en-US", { month: "short" });
 
-  function setStatus(text, linkText) {
-    status.textContent = "";
-    var prompt = document.createElement("span");
-    prompt.setAttribute("aria-hidden", "true");
-    prompt.textContent = "$ ";
-    status.appendChild(prompt);
-    status.appendChild(document.createTextNode(text));
-    if (linkText) {
-      var a = document.createElement("a");
-      a.href = profile;
-      a.textContent = linkText;
-      status.appendChild(a);
-      status.appendChild(document.createTextNode("."));
-    }
-  }
-
-  function verb(e) {
-    var p = e.payload || {};
-    switch (e.type) {
-      case "PushEvent": return "pushed to";
-      case "CreateEvent": return p.ref_type === "repository" ? "created" : "new " + p.ref_type + " in";
-      case "WatchEvent": return "starred";
-      case "ForkEvent": return "forked";
-      case "PullRequestEvent": return (p.action || "updated") + " PR in";
-      case "IssuesEvent": return (p.action || "updated") + " issue in";
-      case "IssueCommentEvent": return "commented in";
-      case "ReleaseEvent": return "released";
-      case "PublicEvent": return "made public";
-      default: return e.type.replace(/Event$/, "").toLowerCase() + " in";
-    }
-  }
-
-  var typeNames = {
-    WatchEvent: ["star", "stars"], PushEvent: ["push", "pushes"], CreateEvent: ["create", "creates"],
-    ForkEvent: ["fork", "forks"], PullRequestEvent: ["pull request", "pull requests"],
-    IssuesEvent: ["issue", "issues"], IssueCommentEvent: ["comment", "comments"],
-    ReleaseEvent: ["release", "releases"], PublicEvent: ["repo made public", "repos made public"]
-  };
-
-  function midnight(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
-
-  // Contribution-style grid: columns are weeks (Sunday first, like GitHub), rows are days.
-  function drawGrid(events) {
-    var today = midnight(new Date());
-    var first = new Date(today.getTime() - (DAYS - 1) * DAY);
-    var start = new Date(first); start.setDate(start.getDate() - start.getDay());
-    var counts = {};
-    events.forEach(function (e) {
-      var k = midnight(e.created_at).getTime();
-      counts[k] = (counts[k] || 0) + 1;
-    });
-    var max = 0;
-    Object.keys(counts).forEach(function (k) { if (+k >= first.getTime()) max = Math.max(max, counts[k]); });
-
-    cells.textContent = "";
-    months.textContent = "";
-    var lastMonth = -1;
-    var col = 0;
-    for (var d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
-      var i = document.createElement("i");
-      var t = d.getTime();
-      if (d < first) {
-        i.className = "cx";
-      } else {
-        var n = counts[t] || 0;
-        var lvl = n === 0 ? 0 : Math.max(1, Math.ceil((n / max) * 3));
-        i.className = "c" + lvl;
-        i.title = fullFmt.format(d) + ": " + n + (n === 1 ? " event" : " events");
-      }
-      i.style.setProperty("--col", col);
-      cells.appendChild(i);
-      if (d.getDay() === 0) {
-        if (d.getMonth() !== lastMonth && d.getDate() <= 7) {
-          var m = document.createElement("span");
-          m.textContent = monFmt.format(d);
-          m.style.left = "calc(" + col + " * (var(--cell) + var(--gap)))";
-          months.appendChild(m);
-        }
-        lastMonth = d.getMonth();
-        col += 1;
-      }
-    }
-    var total = 0;
-    Object.keys(counts).forEach(function (k) { if (+k >= first.getTime()) total += counts[k]; });
-    return total;
-  }
-
-  function drawTypes(events) {
-    var tally = {};
-    events.forEach(function (e) { tally[e.type] = (tally[e.type] || 0) + 1; });
-    types.textContent = "";
-    Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; }).forEach(function (k) {
-      var n = tally[k];
-      var name = typeNames[k] ? typeNames[k][n === 1 ? 0 : 1] : k.replace(/Event$/, "").toLowerCase();
-      var li = document.createElement("li");
-      var b = document.createElement("b");
-      b.textContent = n;
-      li.appendChild(b);
-      li.appendChild(document.createTextNode(name));
-      types.appendChild(li);
-    });
-  }
-
-  function drawList(events) {
-    list.textContent = "";
-    events.slice(0, 8).forEach(function (e) {
-      var li = document.createElement("li");
-      var when = document.createElement("time");
-      when.dateTime = e.created_at;
-      when.textContent = dayFmt.format(new Date(e.created_at));
-      var v = document.createElement("span");
-      v.className = "verb";
-      v.textContent = verb(e);
-      var a = document.createElement("a");
-      a.href = "https://github.com/" + e.repo.name;
-      a.textContent = e.repo.name;
-      li.appendChild(when); li.appendChild(v); li.appendChild(a);
-      list.appendChild(li);
-    });
-  }
-
-  fetch("https://api.github.com/users/" + user + "/events/public?per_page=100", {
-    headers: { Accept: "application/vnd.github+json" }
-  })
+  fetch("assets/contributions.json")
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (events) {
-      root.classList.add("is-loaded");
-      var recent = events.filter(function (e) { return Date.now() - new Date(e.created_at).getTime() < DAYS * DAY; });
-      var total = drawGrid(recent);
-      big.textContent = total;
-      unit.textContent = (total === 1 ? "public event" : "public events") + " in the last 90 days";
-      drawTypes(recent);
-      if (!total) {
-        setStatus("Nothing public in the last 90 days. Older work is on ", "github.com/" + user);
-      } else {
-        setStatus("Live from the GitHub public events API on every visit. Latest " + Math.min(8, recent.length) + " below.");
-        drawList(recent);
+    .then(function (data) {
+      if (countEl && data.total != null) {
+        countEl.textContent = Number(data.total).toLocaleString("en-US");
       }
-      try { root.dispatchEvent(new CustomEvent("log:ready")); } catch (err) {}
+      grid.textContent = "";
+      (data.weeks || []).forEach(function (week, wi) {
+        var col = document.createElement("span");
+        col.className = "ship__week";
+        col.style.setProperty("--col", wi);
+        week.forEach(function (d) {
+          var i = document.createElement("i");
+          i.className = "s" + d.level;
+          var n = d.count;
+          i.title = fullFmt.format(new Date(d.date + "T00:00:00")) + ": " + n + (n === 1 ? " contribution" : " contributions");
+          col.appendChild(i);
+        });
+        grid.appendChild(col);
+      });
+      grid.dispatchEvent(new CustomEvent("ship:ready", { bubbles: true }));
     })
     .catch(function () {
-      root.classList.add("is-error");
-      setStatus("GitHub did not answer just now (it rate-limits anonymous requests). See recent activity on ", "github.com/" + user);
+      var note = document.createElement("p");
+      note.className = "ship__note";
+      note.appendChild(document.createTextNode("The calendar could not be read. See contributions on "));
+      var a = document.createElement("a");
+      a.href = "https://github.com/Atarvano";
+      a.textContent = "github.com/Atarvano";
+      note.appendChild(a);
+      note.appendChild(document.createTextNode("."));
+      if (grid.parentNode) grid.parentNode.appendChild(note);
     });
 })();
 

@@ -23,7 +23,10 @@
   var start = "top 88%";
 
   function mark(el) {
-    if (el && !el.classList.contains("is-in")) el.classList.add("is-in");
+    if (el && !el.classList.contains("is-in")) {
+      el.classList.add("is-in");
+      if (el.id === "log") playGrid();
+    }
   }
 
   function enter(targets, opts) {
@@ -105,35 +108,28 @@
     enter("#readme .langs", { trigger: readme, section: readme, delay: 0.2 });
   }
 
-  // Activity: header and chart first; rows wait until the feed has been drawn.
+  // Shipping: header and count first; the grid staggers by week once the JSON has painted.
   var log = document.getElementById("log");
-  var logRowsPlayed = false;
-  function playLogRows() {
-    var items = document.querySelectorAll("#log .log__list li");
-    if (logRowsPlayed || !items.length) return;
-    logRowsPlayed = true;
-    var sectionIn = log && log.classList.contains("is-in");
-    if (sectionIn) {
-      gsap.fromTo(items, { opacity: 0, y: y }, {
-        opacity: 1,
-        y: 0,
-        duration: dur,
-        ease: ease,
-        stagger: { each: 0.05, ease: "power1.out" },
-        overwrite: "auto"
-      });
-    } else {
-      enter(items, { trigger: log, section: log, stagger: { each: 0.05, ease: "power1.out" } });
-    }
+  var gridPlayed = false;
+  function playGrid() {
+    var weeks = document.querySelectorAll("#log .ship__week");
+    if (gridPlayed || !weeks.length) return;
+    if (log && !log.classList.contains("is-in")) return;
+    gridPlayed = true;
+    gsap.fromTo(weeks, { opacity: 0 }, {
+      opacity: 1,
+      duration: reduce ? 0.25 : 0.4,
+      ease: ease,
+      stagger: reduce ? 0 : { amount: 0.5, from: "start" },
+      overwrite: "auto"
+    });
   }
   if (log) {
-    enter("#log .sec__row", { trigger: log, section: log });
-    enter("#log .log__total", { trigger: log, section: log, delay: 0.06 });
-    enter("#log .log__chart", { trigger: log, section: log, delay: 0.12 });
-    enter("#log .log__status", { trigger: log, section: log, delay: 0.16 });
-    var logRoot = log.querySelector(".log");
-    if (logRoot) logRoot.addEventListener("log:ready", playLogRows);
-    if (log.querySelectorAll(".log__list li").length) playLogRows();
+    enter("#log .ship__row", { trigger: log, section: log });
+    enter("#log .ship__count", { trigger: log, section: log, delay: 0.06 });
+    enter("#log .tools", { trigger: log, section: log, delay: 0.16 });
+    log.addEventListener("ship:ready", playGrid);
+    if (log.querySelectorAll(".ship__week").length) playGrid();
   }
 
   // Contact: dome fades (and a slight parallax), then the prompt, portrait and body.
