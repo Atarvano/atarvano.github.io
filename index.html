@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Atarvano</title>
   <meta name="description" content="Atarvano. Professional Larper | Professional Vibecoder. Shipping in public from Jakarta." />
   <meta name="theme-color" content="#0a0a0a" />
@@ -22,7 +22,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=27" />
+  <link rel="stylesheet" href="styles.css?v=28" />
 </head>
 <body>
   <!-- 2px scroll-progress hairline (zero top navbar) -->
@@ -386,8 +386,19 @@
     <!-- ================================================================
          SCENE 4B: AXIOM OS DESKTOP + FINDER PREVIEW + REAL 2-TRACK MUSIC
          ================================================================ -->
-    <section class="scene scene--desktop" id="scene-desktop" data-active="false" inert aria-label="Axiom Desktop">
+    <section class="scene scene--desktop" id="scene-desktop" data-active="false" data-mtab="work" inert aria-label="Axiom Desktop">
       <div class="desk-wall" aria-hidden="true"></div>
+
+      <!-- Mobile-only iOS-style switcher (<=768px): Work | Music | Activity + Jakarta pill -->
+      <div class="m-desk-bar" id="m-desk-bar">
+        <p class="m-loc-pill"><span class="m-loc-pill__dot" aria-hidden="true"></span>Jakarta, ID<span class="m-loc-pill__sep" aria-hidden="true">&middot;</span><span id="m-loc-clock">--:-- WIB</span></p>
+        <div class="m-seg" role="tablist" aria-label="Desktop sections">
+          <span class="m-seg__thumb" id="m-seg-thumb" aria-hidden="true"></span>
+          <button class="m-seg__btn is-on" type="button" role="tab" id="m-tab-work" data-mtab="work" aria-selected="true" aria-controls="desk-grid">Work</button>
+          <button class="m-seg__btn" type="button" role="tab" id="m-tab-music" data-mtab="music" aria-selected="false" aria-controls="desk-grid">Music</button>
+          <button class="m-seg__btn" type="button" role="tab" id="m-tab-activity" data-mtab="activity" aria-selected="false" aria-controls="desk-grid">Activity</button>
+        </div>
+      </div>
 
       <div class="desk-scroll" data-scrolls>
         <div class="desk-grid" id="desk-grid">
@@ -720,8 +731,8 @@
   <!-- Invisible Scroll Track (#track: 1000dvh) -->
   <div class="track" id="track" aria-hidden="true"></div>
 
-  <script src="activity.js?v=27" defer></script>
-  <script src="ascii-live.js?v=27" defer></script>
-  <script src="motion.js?v=27" defer></script>
+  <script src="activity.js?v=28" defer></script>
+  <script src="ascii-live.js?v=28" defer></script>
+  <script src="motion.js?v=28" defer></script>
 </body>
 </html>

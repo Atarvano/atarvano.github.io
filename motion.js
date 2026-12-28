@@ -124,6 +124,8 @@
     if (chatClock) chatClock.textContent = "Jakarta · " + hm + " WIB";
     if (stmtWib) stmtWib.textContent = "Jakarta · " + hm + " WIB";
     if (locClock) locClock.textContent = hm + " WIB";
+    var mLoc = document.getElementById("m-loc-clock");
+    if (mLoc) mLoc.textContent = hm + " WIB";
     if (receipt1) receipt1.textContent = "Read · " + hm + " WIB";
   }
   tickClocks();
@@ -641,6 +643,18 @@
     });
   }
 
+  /* Mobile resting spots for the gathering tools, as fractions of viewport w/h from center.
+     Top band sits above the quote, bottom band below the folder sentence. */
+  var M_TOOLS = [
+    [-0.36, -0.33],
+    [ 0.36, -0.33],
+    [-0.41, -0.19],
+    [-0.34,  0.31],
+    [ 0.34,  0.31],
+    [ 0.00, -0.38],
+    [ 0.00,  0.40]
+  ];
+
   var BURST_VECS = [
     { x: -310, y: -170, r: -10 },
     { x:  300, y: -160, r:   9 },
@@ -782,8 +796,15 @@
 
       for (var ti = 0; ti < gatherTools.length; ti++) {
         var el = gatherTools[ti];
-        var ox = parseFloat(el.getAttribute("data-ox") || "0") * spreadX;
-        var oy = parseFloat(el.getAttribute("data-oy") || "0") * spreadY;
+        var ox, oy;
+        if (VW <= 768) {
+          var mo = M_TOOLS[ti] || [0, 0];
+          ox = mo[0] * VW;
+          oy = mo[1] * VH;
+        } else {
+          ox = parseFloat(el.getAttribute("data-ox") || "0") * spreadX;
+          oy = parseFloat(el.getAttribute("data-oy") || "0") * spreadY;
+        }
         var rot = parseFloat(el.getAttribute("data-rot") || "0");
 
         var enterT = REDUCED ? 1 : smootherstep(0.27 + ti * 0.011, 0.345 + ti * 0.011, u);
@@ -834,7 +855,8 @@
     if (fVis > 0.005) {
       if (burstFolder) burstFolder.style.transform = "scale(" + (lerp(0.86, 1, fIn) * lerp(1, 1.28, fOut)).toFixed(4) + ")";
       if (burstFlap) burstFlap.style.transform = "rotateX(" + (-fOpen * 58).toFixed(2) + "deg)";
-      var bSpread = VW < 760 ? 0.5 : 1.0;
+      var bSpread = VW <= 768 ? 0.34 : (VW < 760 ? 0.5 : 1.0);
+      var bDepth = VW <= 768 ? 120 : 520;
       for (var bi = 0; bi < burstCards.length; bi++) {
         var bv = BURST_VECS[bi] || BURST_VECS[0];
         var loc = smootherstep(0.62 + bi * 0.008, 0.73 + bi * 0.008, u);
@@ -843,7 +865,7 @@
         burstCards[bi].style.transform =
           "translate(-50%,-50%) translate3d(" + (bv.x * bSpread * loc).toFixed(2) + "px," +
           (bv.y * bSpread * loc).toFixed(2) + "px," +
-          lerp(-240, 520, loc).toFixed(2) + "px) rotate(" + (bv.r * loc).toFixed(2) + "deg)";
+          lerp(-240, bDepth, loc).toFixed(2) + "px) rotate(" + (bv.r * loc).toFixed(2) + "deg)";
       }
     }
 
@@ -926,4 +948,55 @@
       })
       .catch(function () {});
   }
+})();
+
+/* v28 mobile desktop switcher: Work | Music | Activity */
+(function () {
+  var desk = document.getElementById("scene-desktop");
+  var btns = Array.prototype.slice.call(document.querySelectorAll(".m-seg__btn"));
+  if (!desk || !btns.length) return;
+  var order = ["work", "music", "activity"];
+  function select(name, focus) {
+    var idx = order.indexOf(name);
+    if (idx < 0) return;
+    desk.setAttribute("data-mtab", name);
+    desk.style.setProperty("--mtab", String(idx));
+    btns.forEach(function (b) {
+      var on = b.getAttribute("data-mtab") === name;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    var sc = desk.querySelector(".desk-scroll");
+    if (sc) sc.scrollTop = 0;
+  }
+  btns.forEach(function (b, i) {
+    b.addEventListener("click", function () { select(b.getAttribute("data-mtab")); });
+    b.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      select(order[(i + d + order.length) % order.length], true);
+    });
+  });
+  select("work");
+
+  /* Horizontal swipe between panels on touch */
+  var sx = 0, sy = 0, tracking = false;
+  desk.addEventListener("touchstart", function (e) {
+    if (window.innerWidth > 768 || e.touches.length !== 1) return;
+    if (e.target.closest && e.target.closest("input, .ship__wrap")) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  desk.addEventListener("touchend", function (e) {
+    if (!tracking) return;
+    tracking = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    var cur = order.indexOf(desk.getAttribute("data-mtab"));
+    var next = dx < 0 ? cur + 1 : cur - 1;
+    if (next >= 0 && next < order.length) select(order[next]);
+  }, { passive: true });
 })();
