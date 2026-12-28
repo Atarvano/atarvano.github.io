@@ -978,8 +978,8 @@
     card.appendChild(img); card.appendChild(meta); card.appendChild(a);
     return card;
   }
-  function showLinkCard(kind) {
-    var log = $("chat-log-1");
+  function showLinkCard(kind, logId) {
+    var log = $(logId || "chat-log-1");
     if (!log || !LINKS[kind]) return;
     var row = document.createElement("div");
     row.className = "chat-row";
@@ -990,7 +990,7 @@
     bubble.appendChild(linkCard(kind));
     clip.appendChild(bubble);
     row.appendChild(clip);
-    var receipt = document.getElementById("chat-receipt-1");
+    var receipt = document.getElementById(log.id === "chat-log-5" ? "imsg-receipt-5" : "chat-receipt-1");
     if (receipt && receipt.parentNode === log) log.insertBefore(row, receipt);
     else log.appendChild(row);
     requestAnimationFrame(function () { requestAnimationFrame(function () { row.classList.add("is-open"); }); });
@@ -999,9 +999,18 @@
   }
   document.addEventListener("click", function (e) {
     var chip = e.target && e.target.closest && e.target.closest("[data-link]");
-    if (!chip) return;
+    if (chip) {
+      e.preventDefault();
+      showLinkCard(chip.getAttribute("data-link"));
+      return;
+    }
+    var pill = e.target && e.target.closest && e.target.closest(".contact__pills a.pill-btn");
+    if (!pill) return;
+    var href = pill.getAttribute("href") || "";
+    var kind = href.indexOf("github.com") >= 0 ? "github" : href.indexOf("linkedin.com") >= 0 ? "linkedin" : href.indexOf("mailto:") === 0 ? "email" : "";
+    if (!kind) return;
     e.preventDefault();
-    showLinkCard(chip.getAttribute("data-link"));
+    showLinkCard(kind, "chat-log-5");
   });
 
   var focus = $("focus-modal");
