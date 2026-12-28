@@ -301,7 +301,7 @@
     },
     building: {
       q: "what are you building now?",
-      a: "Building tools and shipping open utilities like vanompp (vanompp.cyou). 1,810 commits in the last year."
+      a: function () { var n = window.__atarvanoContribs; var label = (typeof n === "number" ? n : 1912).toLocaleString("en-US"); return "Building tools and shipping open utilities like vanompp (vanompp.cyou). " + label + " commits in the last year."; }
     },
     zed: {
       q: "why Zed?",
@@ -430,7 +430,7 @@
       if (!item) return;
       btn.disabled = true;
       btn.style.opacity = "0.42";
-      appendChatExchange(chatLog1, receipt1, item.q, item.a, false);
+      appendChatExchange(chatLog1, receipt1, item.q, typeof item.a === "function" ? item.a() : item.a, false);
     });
   }
 

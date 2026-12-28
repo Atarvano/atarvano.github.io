@@ -531,7 +531,7 @@
       printLines([
         "Irvan (@Atarvano). Front end web developer in Batam.",
         "Professional Larper | Professional Vibecoder.",
-        "Shipping in public since June 2023. 1,810 contributions in the last year."
+        (function () { var n = window.__atarvanoContribs; var label = (typeof n === "number" ? n : 1912).toLocaleString("en-US"); return "Shipping in public since June 2023. " + label + " contributions in the last year."; })()
       ]);
     } else if (c === "batam") {
       var hm = hmFmt.format(new Date());
@@ -949,7 +949,7 @@
   }
 
   var LINKS = {
-    github: { title: "Atarvano", sub: "github.com/Atarvano · 40 repos · 1,810 contributions", href: "https://github.com/Atarvano", q: "GitHub" },
+    github: { title: "Atarvano", sub: "github.com/Atarvano · 40 repos · 1,912 contributions", href: "https://github.com/Atarvano", q: "GitHub" },
     linkedin: { title: "Irvan Heldy Fauzan", sub: "linkedin.com/in/irvani-heldy-fauzan-4a53102ba", href: "https://www.linkedin.com/in/irvani-heldy-fauzan-4a53102ba", q: "LinkedIn" },
     email: { title: "Email", sub: "irvanheldyfauzan96@gmail.com", href: "mailto:irvanheldyfauzan96@gmail.com", q: "Email" }
   };
@@ -968,6 +968,12 @@
     strong.textContent = d.title;
     var span = document.createElement("span");
     span.textContent = d.sub;
+    if (kind === "github") {
+      var n = window.__atarvanoContribs;
+      var label = (typeof n === "number" ? n : 1912).toLocaleString("en-US");
+      span.textContent = "github.com/Atarvano · 40 repos · " + label + " contributions";
+      span.setAttribute("data-contrib-card", "1");
+    }
     meta.appendChild(strong); meta.appendChild(span);
     var a = document.createElement("a");
     a.className = "link-card__open";
