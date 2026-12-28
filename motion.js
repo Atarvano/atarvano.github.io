@@ -677,6 +677,13 @@
     if (musicScrub) musicScrub.value = String(Math.round((audioEl.currentTime / audioEl.duration) * 100));
     if (musicTime) musicTime.textContent = fmtSec(audioEl.currentTime);
   });
+  window.AtarvanoMusic = {
+    tracks: TRACKS,
+    index: function () { return trackIdx; },
+    playing: function () { return isPlaying; },
+    play: function (i) { loadTrack(i, true); }
+  };
+
   audioEl.addEventListener("ended", function () { loadTrack(trackIdx + 1, true); });
 
   if (playBtn) playBtn.addEventListener("click", function () { setMusicPlaying(!isPlaying); });

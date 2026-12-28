@@ -6,9 +6,9 @@
   <title>Atarvano</title>
   <meta name="description" content="Atarvano. Professional Larper | Professional Vibecoder. Shipping in public from Batam." />
   <meta name="theme-color" content="#0a0a0a" />
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=30" />
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png?v=30" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=30" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=31" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png?v=31" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=31" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -24,7 +24,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=31" />
 </head>
 <body>
   <!-- 2px scroll-progress hairline (zero top navbar) -->
@@ -73,6 +73,8 @@
     <div class="lock-screen__ascii" aria-hidden="true">
       <canvas class="ascii-live" id="ascii-lock"></canvas>
     </div>
+
+    <img class="lock-avatar" id="lock-avatar" src="assets/avatar-atarvano.jpg?v=2" alt="" width="132" height="132" decoding="async" />
 
     <div class="lock-screen__top">
       <p class="lock-screen__date" id="lock-date">Mon, Dec 28 · Batam WIB</p>
@@ -257,6 +259,9 @@
             <button class="chip" type="button" data-q="building">what are you building now?</button>
             <button class="chip" type="button" data-q="zed">why Zed?</button>
             <button class="chip" type="button" data-q="contact">github / email?</button>
+            <button class="chip" type="button" data-link="github">GitHub</button>
+            <button class="chip" type="button" data-link="linkedin">LinkedIn</button>
+            <button class="chip" type="button" data-link="email">Email</button>
           </div>
           <form class="imsg-composer" id="chat-form-1">
             <input class="imsg-input" id="chat-input-1" type="text" placeholder="iMessage" autocomplete="off" />
@@ -580,6 +585,7 @@
                 <span class="win__title">Now playing</span>
                 <span class="music__dots" id="music-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i></span>
                 <span class="win__tag" id="music-counter">01 / 05</span>
+                <button class="win__expand" id="music-expand" type="button" aria-label="Expand Now playing">⤢</button>
               </div>
               <div class="music__body">
                 <div class="music__top">
@@ -612,7 +618,7 @@
 
             <!-- Batam Location & Weather widget -->
             <article class="win win--loc">
-              <div class="win__bar"><span class="win__title">Batam, ID</span><span class="win__tag" id="loc-wx-tag">Weather</span></div>
+              <div class="win__bar"><span class="win__title">Batam, ID</span><span class="win__tag" id="loc-wx-tag">Weather</span><button class="win__expand" id="loc-expand" type="button" aria-label="Expand Batam weather">⤢</button></div>
               <div class="loc__body">
                 <p class="loc__time" id="loc-clock">--:-- WIB</p>
                 <div class="loc__wx" id="loc-wx">
@@ -787,14 +793,29 @@
     </div>
     <div class="notes__sheet">
       <p class="notes__date" id="notes-date">Batam</p>
-      <textarea class="notes__text" id="notes-text" rows="6" spellcheck="false" aria-label="Quick note">Say hi anytime.
-Leave a note here, it stays in this browser.</textarea>
+      <div class="sticky-board" id="sticky-board" aria-live="polite"></div>
+      <form class="sticky-form" id="sticky-form">
+        <input class="sticky-input" id="sticky-input" type="text" maxlength="140" placeholder="Pin a note" autocomplete="off" aria-label="New sticky note" />
+        <button class="sticky-add" type="submit">Pin</button>
+      </form>
     </div>
     <div class="notes__foot">
       <button class="notes__hi" id="notes-say-hi" type="button">Say hi in chat</button>
       <a class="notes__mail" href="mailto:irvanheldyfauzan96@gmail.com">Email ↗</a>
     </div>
   </aside>
+
+
+  <div class="focus" id="focus-modal" hidden>
+    <div class="focus__backdrop" id="focus-backdrop"></div>
+    <div class="focus__dialog" role="dialog" aria-modal="true" aria-labelledby="focus-title" tabindex="-1">
+      <div class="focus__bar">
+        <span class="focus__title" id="focus-title">Now playing</span>
+        <button class="focus__close" id="focus-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="focus__body" id="focus-body"></div>
+    </div>
+  </div>
 
   <!-- Project modal: preview, stack, links + iMessage-style Q&A -->
   <div class="pm" id="project-modal" hidden>
@@ -822,10 +843,10 @@ Leave a note here, it stays in this browser.</textarea>
   <!-- Invisible Scroll Track (#track: 1000dvh) -->
   <div class="track" id="track" aria-hidden="true"></div>
 
-  <script src="activity.js?v=30" defer></script>
-  <script src="ascii-live.js?v=30" defer></script>
-  <script src="motion.js?v=30" defer></script>
-  <script src="sound.js?v=30" defer></script>
-  <script src="interact.js?v=30" defer></script>
+  <script src="activity.js?v=31" defer></script>
+  <script src="ascii-live.js?v=31" defer></script>
+  <script src="motion.js?v=31" defer></script>
+  <script src="sound.js?v=31" defer></script>
+  <script src="interact.js?v=31" defer></script>
 </body>
 </html>

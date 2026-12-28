@@ -899,4 +899,169 @@
   if (pm) { pm.style.cursor = "pointer"; pm.setAttribute("title", "Inspect project"); }
 })();
 
+
+  /* ======================= v31: sticky notes, link cards, focus widgets ======================= */
+  var board = $("sticky-board");
+  var stickyForm = $("sticky-form");
+  var stickyInput = $("sticky-input");
+  var STICKY_KEY = "atarvano-stickies";
+  var CURATED = [
+    { tone: "a", kicker: "Batam", text: "Based in Batam, Indonesia." },
+    { tone: "b", kicker: "Shipping", text: "Shipping in public since June 2023." },
+    { tone: "c", kicker: "vanompp", text: "vanompp is my portable dev environment for learning web." }
+  ];
+  function readPins() {
+    try { var raw = localStorage.getItem(STICKY_KEY); var arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; }
+    catch (e) { return []; }
+  }
+  function writePins(arr) { try { localStorage.setItem(STICKY_KEY, JSON.stringify(arr)); } catch (e) {} }
+  function stickyEl(note, isNew) {
+    var el = document.createElement("article");
+    el.className = "sticky sticky--" + (note.tone || "a") + (isNew ? " is-new" : "");
+    var k = document.createElement("small");
+    k.textContent = note.kicker || "Note";
+    var p = document.createElement("p");
+    p.style.margin = "0";
+    p.textContent = note.text;
+    el.appendChild(k); el.appendChild(p);
+    return el;
+  }
+  function renderBoard() {
+    if (!board) return;
+    board.innerHTML = "";
+    CURATED.forEach(function (n) { board.appendChild(stickyEl(n, false)); });
+    readPins().forEach(function (t) { board.appendChild(stickyEl({ tone: "b", kicker: "You", text: t }, false)); });
+  }
+  renderBoard();
+  if (stickyForm && stickyInput) {
+    stickyForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = stickyInput.value.replace(/\s+/g, " ").trim();
+      if (!text) return;
+      var pins = readPins();
+      pins.push(text.slice(0, 140));
+      writePins(pins);
+      board.appendChild(stickyEl({ tone: "c", kicker: "You", text: text.slice(0, 140) }, true));
+      stickyInput.value = "";
+      sfx("pop");
+    });
+    stickyInput.addEventListener("keydown", function (e) { e.stopPropagation(); });
+  }
+
+  var LINKS = {
+    github: { title: "Atarvano", sub: "github.com/Atarvano · 40 repos · 1,810 contributions", href: "https://github.com/Atarvano", q: "GitHub" },
+    linkedin: { title: "Irvan Heldy Fauzan", sub: "linkedin.com/in/irvani-heldy-fauzan-4a53102ba", href: "https://www.linkedin.com/in/irvani-heldy-fauzan-4a53102ba", q: "LinkedIn" },
+    email: { title: "Email", sub: "irvanheldyfauzan96@gmail.com", href: "mailto:irvanheldyfauzan96@gmail.com", q: "Email" }
+  };
+  function linkCard(kind) {
+    var d = LINKS[kind];
+    var card = document.createElement("div");
+    card.className = "link-card";
+    card.setAttribute("data-link-card", kind);
+    var img = document.createElement("img");
+    img.src = "assets/avatar-atarvano.jpg?v=2";
+    img.alt = "";
+    img.width = 42; img.height = 42;
+    var meta = document.createElement("div");
+    meta.className = "link-card__meta";
+    var strong = document.createElement("strong");
+    strong.textContent = d.title;
+    var span = document.createElement("span");
+    span.textContent = d.sub;
+    meta.appendChild(strong); meta.appendChild(span);
+    var a = document.createElement("a");
+    a.className = "link-card__open";
+    a.href = d.href;
+    a.target = kind === "email" ? "_self" : "_blank";
+    a.rel = "noopener";
+    a.textContent = "Open ↗";
+    card.appendChild(img); card.appendChild(meta); card.appendChild(a);
+    return card;
+  }
+  function showLinkCard(kind) {
+    var log = $("chat-log-1");
+    if (!log || !LINKS[kind]) return;
+    var row = document.createElement("div");
+    row.className = "chat-row";
+    var clip = document.createElement("div");
+    clip.className = "chat-row__clip";
+    var bubble = document.createElement("div");
+    bubble.className = "bubble bubble--me";
+    bubble.appendChild(linkCard(kind));
+    clip.appendChild(bubble);
+    row.appendChild(clip);
+    var receipt = document.getElementById("chat-receipt-1");
+    if (receipt && receipt.parentNode === log) log.insertBefore(row, receipt);
+    else log.appendChild(row);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { row.classList.add("is-open"); }); });
+    log.scrollTop = log.scrollHeight;
+    sfx("ding");
+  }
+  document.addEventListener("click", function (e) {
+    var chip = e.target && e.target.closest && e.target.closest("[data-link]");
+    if (!chip) return;
+    e.preventDefault();
+    showLinkCard(chip.getAttribute("data-link"));
+  });
+
+  var focus = $("focus-modal");
+  var focusBody = $("focus-body");
+  var focusTitle = $("focus-title");
+  var focusKind = "";
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function musicState() {
+    var api = window.AtarvanoMusic;
+    if (api) return api;
+    return null;
+  }
+  function renderMusicFocus() {
+    var api = musicState();
+    var tracks = api ? api.tracks : [];
+    var idx = api ? api.index() : 0;
+    var cur = tracks[idx] || { title: ($("music-title") || {}).textContent || "", sub: ($("music-sub") || {}).textContent || "", cover: ($("music-cover") || {}).src || "" };
+    var html = '<div class="focus-vinyl' + (api && api.playing() ? " is-spin" : "") + '"><img src="' + esc(cur.cover) + '" alt=""></div><div class="focus-tracks">';
+    tracks.forEach(function (t, i) {
+      html += '<button class="focus-track' + (i === idx ? " is-on" : "") + '" type="button" data-focus-track="' + i + '"><img src="' + esc(t.cover) + '" alt=""><span>' + esc(t.title) + '<small>' + esc(t.sub) + "</small></span></button>";
+    });
+    focusBody.innerHTML = html + "</div>";
+  }
+  function renderLocFocus() {
+    var time = ($("loc-clock") || {}).textContent || "--:-- WIB";
+    var temp = ($("loc-wx-temp") || {}).textContent || "--°";
+    var cond = ($("loc-wx-cond") || {}).textContent || "Batam · WIB";
+    var hum = ($("loc-wx-hum") || {}).textContent || "--";
+    var wind = ($("loc-wx-wind") || {}).textContent || "--";
+    focusBody.innerHTML = '<div class="focus-wx"><p class="focus-wx__time">' + esc(time) + '</p><p class="focus-wx__temp">' + esc(temp) + '</p><p class="focus-wx__cond">' + esc(cond) + '</p><div class="focus-wx__stats"><span>Humidity ' + esc(hum) + '</span><span>Wind ' + esc(wind) + '</span></div><p class="focus-wx__note">Batam, Indonesia · 1.1° N</p></div>';
+  }
+  function openFocus(kind) {
+    if (!focus) return;
+    focusKind = kind;
+    focusTitle.textContent = kind === "music" ? "Now playing" : "Batam, ID";
+    if (kind === "music") renderMusicFocus(); else renderLocFocus();
+    focus.hidden = false;
+    requestAnimationFrame(function () { focus.classList.add("is-open"); });
+    sfx("swoosh");
+  }
+  function closeFocus() {
+    if (!focus || focus.hidden) return;
+    focus.classList.remove("is-open");
+    sfx("swoosh");
+    setTimeout(function () { if (!focus.classList.contains("is-open")) focus.hidden = true; }, 220);
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#music-expand")) { e.preventDefault(); e.stopPropagation(); openFocus("music"); return; }
+    if (t.closest("#loc-expand")) { e.preventDefault(); e.stopPropagation(); openFocus("loc"); return; }
+    if (t.closest("#focus-close") || t.closest("#focus-backdrop")) { closeFocus(); return; }
+    var tr = t.closest("[data-focus-track]");
+    if (tr && window.AtarvanoMusic) {
+      window.AtarvanoMusic.play(parseInt(tr.getAttribute("data-focus-track"), 10));
+      renderMusicFocus();
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeFocus();
+  });
+
 })();
