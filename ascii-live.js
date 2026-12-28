@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var SRC = "assets/bg/halftone-bust.jpg";
+  var SRC = "assets/bg/halftone-bust.webp";
   var RAMP = " .:-=+*#%@";
   var REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var canvases = [document.getElementById("ascii-intro"), document.getElementById("ascii-lock")].filter(Boolean);
@@ -18,7 +18,9 @@
   var img = new Image();
   var imgReady = false;
   var fontReady = false;
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var MOBILE = window.innerWidth <= 768;
+  var dpr = MOBILE ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+  var FRAME_MS = 1000 / 22; // ~22fps: ASCII cadence, about a third of the 60fps work
 
   var pointer = { x: -9999, y: -9999, active: 0 };
   var pointerTarget = 0;
@@ -30,10 +32,15 @@
 
   function isLight() { return document.documentElement.getAttribute("data-theme") === "light"; }
 
+  var introHost = document.getElementById("intro-overlay");
   function visible(v) {
     if (!v.host) return true;
-    var cs = getComputedStyle(v.host);
-    return cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0.01;
+    if (v.host === introHost) return !introHost.classList.contains("is-done");
+    // The lock screen sits under the opaque intro while the opening plays.
+    if (introHost && !introHost.classList.contains("is-done")) return false;
+    if (v.host.style.visibility === "hidden") return false;
+    var op = v.host.style.opacity;
+    return op === "" || parseFloat(op) >= 0.02;
   }
 
   /* Sample the source image (cover fit, biased toward the bust on the right) into the grid. */
@@ -95,14 +102,15 @@
   }
 
   function resize(v) {
-    var rect = v.el.getBoundingClientRect();
-    var w = Math.round(rect.width), h = Math.round(rect.height);
+    var w = v.el.clientWidth || window.innerWidth, h = v.el.clientHeight || window.innerHeight;
     if (!w || !h) return false;
     if (w === v.w && h === v.h && v.lum) return true;
     v.w = w; v.h = h;
     v.el.width = Math.round(w * dpr);
     v.el.height = Math.round(h * dpr);
-    var fs = w < 600 ? 8 : 10;
+    MOBILE = window.innerWidth <= 768;
+    dpr = MOBILE ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    var fs = MOBILE ? 11 : (w < 600 ? 8 : 10);
     v.fs = fs;
     v.cw = fs * 0.6;
     v.ch = fs * 1.02;
@@ -141,7 +149,7 @@
     // diagonal sweep position cycles every ~7s
     var sweep = ((t * 0.14) % 1.6) - 0.3;
     var px = pointer.x, py = pointer.y;
-    var rect = v.el.getBoundingClientRect();
+    var rect = v.off || { left: 0, top: 0 };
     var pAmt = pointer.active;
 
     for (var y = 0; y < rows; y++) {
@@ -181,28 +189,55 @@
         if (ch === " ") continue;
 
         var alpha = 0.18 + val * 0.82;
-        if (sweepAmt > 0.25) {
-          ctx.fillStyle = "rgba(" + warm + "," + Math.min(1, alpha).toFixed(3) + ")";
-        } else {
-          ctx.fillStyle = "rgba(" + base + "," + alpha.toFixed(3) + ")";
-        }
+        var bucket = Math.max(0, Math.min(12, Math.round(val * 12)));
+        var pal = v.pal || colours();
+        ctx.fillStyle = sweepAmt > 0.25 ? pal.warm[bucket] : pal.base[bucket];
         ctx.fillText(ch, cx, cy);
       }
     }
   }
 
+  /* Colour strings are built once per theme, bucketed into 12 alpha steps. */
+  var palette = null, paletteLight = null;
+  function colours() {
+    var light = isLight();
+    if (palette && paletteLight === light) return palette;
+    var base = light ? "17,17,17" : "236,230,220";
+    var warm = light ? "176,66,26" : "218,112,64";
+    palette = { base: [], warm: [] };
+    for (var i = 0; i <= 12; i++) {
+      var a = Math.min(1, 0.18 + (i / 12) * 0.82).toFixed(3);
+      palette.base.push("rgba(" + base + "," + a + ")");
+      palette.warm.push("rgba(" + warm + "," + a + ")");
+    }
+    paletteLight = light;
+    return palette;
+  }
+
+  function anyVisible() {
+    if (document.hidden) return false;
+    for (var i = 0; i < views.length; i++) if (visible(views[i])) return true;
+    return false;
+  }
+
+  var rafId = 0;
   function frame(now) {
+    rafId = 0;
     if (!running) return;
-    requestAnimationFrame(frame);
-    if (now - lastDraw < 1000 / 60 - 2) return;
+    if (!anyVisible()) { running = false; return; }
+    rafId = requestAnimationFrame(frame);
+    if (now - lastDraw < FRAME_MS - 2) return;
+    var step = lastDraw ? Math.min(4, (now - lastDraw) / (1000 / 60)) : 1;
     lastDraw = now;
     var time = (now - start) / 1000;
-    pointer.active += (pointerTarget - pointer.active) * 0.06;
-    scrollRipple *= 0.94;
+    pointer.active += (pointerTarget - pointer.active) * Math.min(1, 0.06 * step);
+    scrollRipple *= Math.pow(0.94, step);
+    var pal = colours();
     for (var i = 0; i < views.length; i++) {
       var v = views[i];
       if (!visible(v)) continue;
       if (!resize(v)) continue;
+      v.pal = pal;
       draw(v, time, false);
     }
   }
@@ -211,6 +246,7 @@
     for (var i = 0; i < views.length; i++) {
       var v = views[i];
       if (!resize(v)) continue;
+      v.pal = colours();
       draw(v, 0, true);
     }
   }
@@ -218,8 +254,9 @@
   function startLoop() {
     if (!imgReady || !fontReady) return;
     if (REDUCED) { drawStatic(); return; }
-    if (!running) { running = true; requestAnimationFrame(frame); }
+    if (!running && anyVisible()) { running = true; lastDraw = 0; rafId = requestAnimationFrame(frame); }
   }
+  function wake() { if (!REDUCED) startLoop(); }
 
   img.onload = function () { imgReady = true; startLoop(); };
   img.src = SRC;
@@ -230,7 +267,7 @@
 
   window.addEventListener("resize", function () {
     for (var i = 0; i < views.length; i++) { views[i].w = 0; }
-    if (REDUCED) drawStatic();
+    if (REDUCED) drawStatic(); else wake();
   });
   window.addEventListener("pointermove", function (e) {
     pointer.x = e.clientX; pointer.y = e.clientY; pointerTarget = 1;
@@ -240,14 +277,19 @@
     var d = Math.abs(window.scrollY - lastScroll);
     lastScroll = window.scrollY;
     scrollRipple = Math.min(1, scrollRipple + d / 240);
+    wake();
   }, { passive: true });
 
-  new MutationObserver(function () { if (REDUCED) drawStatic(); })
+  new MutationObserver(function () { palette = null; if (REDUCED) drawStatic(); else wake(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (introHost) new MutationObserver(wake).observe(introHost, { attributes: true, attributeFilter: ["class"] });
+  var lockHost = document.getElementById("lock-screen");
+  if (lockHost) new MutationObserver(wake).observe(lockHost, { attributes: true, attributeFilter: ["style", "class"] });
+  window.addEventListener("pageshow", wake);
 
   document.addEventListener("visibilitychange", function () {
     if (REDUCED) return;
-    if (document.hidden) running = false;
-    else if (imgReady && fontReady && !running) { running = true; requestAnimationFrame(frame); }
+    if (document.hidden) { running = false; if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+    else wake();
   });
 })();

@@ -22,7 +22,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=26" />
+  <link rel="stylesheet" href="styles.css?v=27" />
 </head>
 <body>
   <!-- 2px scroll-progress hairline (zero top navbar) -->
@@ -49,10 +49,10 @@
   '::::::'</pre>
       </div>
       <div class="intro-stage intro-stage--halftone">
-        <img src="assets/halftone-bust-720.webp" alt="" width="140" height="140" />
+        <img decoding="async" src="assets/halftone-bust-720.webp" alt="" width="140" height="140" />
       </div>
       <div class="intro-stage intro-stage--avatar">
-        <img src="assets/avatar-atarvano.jpg?v=2" alt="" width="140" height="140" />
+        <img decoding="async" src="assets/avatar-atarvano.jpg?v=2" alt="" width="140" height="140" />
       </div>
     </div>
     <p class="intro-caption" id="intro-caption">jakarta, id · 6.2° S</p>
@@ -75,7 +75,7 @@
 
     <div class="lock-screen__bottom">
       <button class="notif-pill" id="unlock-btn" type="button">
-        <img class="notif-pill__avatar" src="assets/avatar-atarvano.jpg?v=2" alt="Atarvano" width="40" height="40" />
+        <img decoding="async" class="notif-pill__avatar" src="assets/avatar-atarvano.jpg?v=2" alt="Atarvano" width="40" height="40" />
         <span class="notif-pill__body">
           <span class="notif-pill__head">
             <strong>Atarvano</strong>
@@ -96,6 +96,33 @@
     <!-- ================================================================
          SCENE 1: AUTHENTIC iMESSAGE UI CONVERSATION INTRO
          ================================================================ -->
+    <!-- ================================================================
+         HOME HERO: editorial headline, inline tiles, floating die-cut stickers
+         ================================================================ -->
+    <section class="scene scene--home" id="scene-home" data-active="false" inert aria-label="Home">
+      <div class="home-stickers" id="home-stickers" aria-hidden="true">
+        <div class="sticker sticker--bot-cat" data-px="-1" data-py="-1" data-rot="-9"><div class="sticker__float"><img src="assets/stickers/botijo-cat.svg" alt="" width="160" height="160" decoding="async" /></div></div>
+        <div class="sticker sticker--bot-ghost" data-px="1" data-py="1" data-rot="8"><div class="sticker__float"><img src="assets/stickers/botijo-ghost.svg" alt="" width="160" height="160" decoding="async" /></div></div>
+        <div class="sticker sticker--phones" data-px="-1" data-py="0" data-rot="11"><div class="sticker__float"><img src="assets/stickers/headphones.svg" alt="" width="160" height="160" decoding="async" /></div></div>
+        <div class="sticker sticker--coffee" data-px="1" data-py="-1" data-rot="-7"><div class="sticker__float"><img src="assets/stickers/coffee.svg" alt="" width="160" height="160" decoding="async" /></div></div>
+        <div class="sticker sticker--peace" data-px="-1" data-py="1" data-rot="-12"><div class="sticker__float"><img src="assets/stickers/peace.svg" alt="" width="160" height="160" decoding="async" /></div></div>
+        <div class="sticker sticker--cursor" data-px="1" data-py="0" data-rot="14"><div class="sticker__float"><img src="assets/stickers/cursor-arrow.svg" alt="" width="160" height="160" decoding="async" /></div></div>
+        <div class="sticker sticker--tag" data-px="-1" data-py="-1" data-rot="-6"><div class="sticker__float"><span class="sticker__tag">#vibecoder</span></div></div>
+      </div>
+
+      <div class="home__inner">
+        <h1 class="home__title">
+          <span class="home__line">Hi, I&rsquo;m <span class="home__tile home__tile--avatar"><img src="assets/avatar-atarvano.jpg?v=2" alt="" width="96" height="96" decoding="async" /></span> Atarvano.</span>
+          <span class="home__line">I build <span class="home__tile home__tile--dark"><img src="assets/icons/jelly/terminal.svg" alt="" width="48" height="48" decoding="async" /></span> bots</span>
+          <span class="home__line">and <span class="home__tile home__tile--orange"><img src="assets/icons/jelly/code.svg" alt="" width="48" height="48" decoding="async" /></span> websites.<button class="home__hi" id="home-say-hi" type="button"><span class="home__hi-dot" aria-hidden="true"></span>Say hi anytime</button></span>
+        </h1>
+        <div class="home__foot">
+          <button class="home__cta" id="home-see-work" type="button">See my work <span aria-hidden="true">&rarr;</span></button>
+          <p class="home__bio">Professional Larper | Professional Vibecoder.<br />Building tools &amp; shipping in public.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="scene scene--chat" id="scene-chat" data-active="true" aria-label="Conversation">
       <div class="chat-bg-ascii" aria-hidden="true">
         <pre class="ascii-art">                                                       .-:
@@ -194,7 +221,7 @@
         <div class="imsg-header">
           <span class="imsg-back" aria-hidden="true">&lsaquo;</span>
           <div class="imsg-contact">
-            <img class="imsg-contact__ava" src="assets/avatar-atarvano.jpg?v=2" alt="Atarvano" width="32" height="32" />
+            <img decoding="async" class="imsg-contact__ava" src="assets/avatar-atarvano.jpg?v=2" alt="Atarvano" width="32" height="32" />
             <div class="imsg-contact__meta">
               <strong class="imsg-contact__name">Atarvano <span class="imsg-active-dot" aria-hidden="true"></span></strong>
               <span class="imsg-contact__sub" id="chat-clock">Jakarta · --:-- WIB</span>
@@ -222,7 +249,6 @@
             <button class="chip" type="button" data-q="who">who are you?</button>
             <button class="chip" type="button" data-q="building">what are you building now?</button>
             <button class="chip" type="button" data-q="zed">why Zed?</button>
-            <button class="chip" type="button" data-q="songs">favorite songs?</button>
             <button class="chip" type="button" data-q="contact">github / email?</button>
           </div>
           <form class="imsg-composer" id="chat-form-1">
@@ -243,41 +269,37 @@
       <div class="statement__bg" aria-hidden="true">
         <picture>
           <source media="(max-width: 720px)" srcset="assets/halftone-bust-720.webp" />
-          <img src="assets/halftone-bust-1400.webp" alt="" loading="eager" />
+          <img decoding="async" src="assets/halftone-bust-1400.webp" alt="" loading="eager" />
         </picture>
       </div>
 
       <div class="gather-field" id="gather-field" aria-hidden="true">
         <div class="g-tool" data-tool="0" data-ox="-465" data-oy="-205" data-rot="-9">
-          <img src="assets/tools/zed.png?v=13" alt="" width="22" height="22" />
+          <img decoding="async" src="assets/tools/zed.png?v=13" alt="" width="22" height="22" />
           <span>Zed</span>
         </div>
         <div class="g-tool" data-tool="1" data-ox="455" data-oy="-195" data-rot="8">
-          <img src="assets/tools/pen.png?v=13" alt="" width="22" height="22" />
+          <img decoding="async" src="assets/tools/pen.png?v=13" alt="" width="22" height="22" />
           <span>pen.dev</span>
         </div>
         <div class="g-tool" data-tool="2" data-ox="-515" data-oy="-8" data-rot="6">
-          <img src="assets/tools/openbot.svg?v=13" alt="" width="22" height="22" />
+          <img decoding="async" src="assets/tools/openbot.svg?v=13" alt="" width="22" height="22" />
           <span>OpenBot</span>
         </div>
-        <div class="g-tool" data-tool="3" data-ox="505" data-oy="6" data-rot="-7">
-          <img src="assets/tools/grok-bot.svg?v=13" alt="" width="22" height="22" />
-          <span>Grok Bot</span>
-        </div>
         <div class="g-tool" data-tool="4" data-ox="-445" data-oy="195" data-rot="-6">
-          <img src="assets/tools/muse.svg?v=13" alt="" width="22" height="22" />
+          <img decoding="async" src="assets/tools/muse.svg?v=13" alt="" width="22" height="22" />
           <span>Muse</span>
         </div>
         <div class="g-tool" data-tool="5" data-ox="450" data-oy="190" data-rot="9">
-          <img src="assets/tools/herdr.png?v=13" alt="" width="22" height="22" />
+          <img decoding="async" src="assets/tools/herdr.png?v=13" alt="" width="22" height="22" />
           <span>Herdr</span>
         </div>
         <div class="g-tool" data-tool="6" data-ox="-135" data-oy="-250" data-rot="5">
-          <img src="assets/tools/opencode.svg?v=13" alt="" width="22" height="22" />
+          <img decoding="async" src="assets/tools/opencode.svg?v=13" alt="" width="22" height="22" />
           <span>OpenCode</span>
         </div>
         <div class="g-tool" data-tool="7" data-ox="145" data-oy="240" data-rot="-5">
-          <img src="assets/tools/pi.svg?v=13" alt="" width="22" height="22" />
+          <img decoding="async" src="assets/tools/pi.svg?v=13" alt="" width="22" height="22" />
           <span>Pi</span>
         </div>
       </div>
@@ -416,8 +438,8 @@
                         <span class="frow__live">live</span>
                       </span>
                       <span class="frow__icons">
-                        <img src="assets/icons/dev/rust.svg" alt="Rust" width="14" height="14" />
-                        <img src="assets/icons/dev/php.svg" alt="PHP" width="14" height="14" />
+                        <img decoding="async" src="assets/icons/dev/rust.svg" alt="Rust" width="14" height="14" />
+                        <img decoding="async" src="assets/icons/dev/php.svg" alt="PHP" width="14" height="14" />
                       </span>
                     </button>
 
@@ -427,7 +449,7 @@
                         <strong>UangKas</strong>
                       </span>
                       <span class="frow__icons">
-                        <img src="assets/icons/dev/php.svg" alt="PHP" width="14" height="14" />
+                        <img decoding="async" src="assets/icons/dev/php.svg" alt="PHP" width="14" height="14" />
                       </span>
                     </button>
 
@@ -437,7 +459,7 @@
                         <strong>BijakOsis</strong>
                       </span>
                       <span class="frow__icons">
-                        <img src="assets/icons/dev/html5.svg" alt="Blade / HTML" width="14" height="14" />
+                        <img decoding="async" src="assets/icons/dev/html5.svg" alt="Blade / HTML" width="14" height="14" />
                       </span>
                     </button>
 
@@ -447,8 +469,8 @@
                         <strong>qwen-account-creator</strong>
                       </span>
                       <span class="frow__icons">
-                        <img src="assets/icons/dev/javascript.svg" alt="JavaScript" width="14" height="14" />
-                        <img src="assets/icons/dev/nodejs.svg" alt="Node.js" width="14" height="14" />
+                        <img decoding="async" src="assets/icons/dev/javascript.svg" alt="JavaScript" width="14" height="14" />
+                        <img decoding="async" src="assets/icons/dev/nodejs.svg" alt="Node.js" width="14" height="14" />
                       </span>
                     </button>
                   </div>
@@ -456,7 +478,7 @@
                   <!-- Live Project Preview Pane -->
                   <div class="finder__preview" id="finder-preview">
                     <div class="preview__media" id="preview-media">
-                      <img src="assets/projects/vanompp-preview.jpg" alt="vanompp.cyou live preview" width="480" height="300" />
+                      <img decoding="async" src="assets/projects/vanompp-preview.jpg" alt="vanompp.cyou live preview" width="480" height="300" />
                     </div>
                     <div class="preview__meta">
                       <div class="preview__head">
@@ -491,7 +513,7 @@
                   <div class="j-item">
                     <span class="j-year">2026</span>
                     <div>
-                      <strong>Designing Grok Bots directly · Jakarta, ID</strong>
+                      <strong>Building tools &amp; shipping in public · Jakarta, ID</strong>
                       <p>1,810 GitHub contributions in the last year. Daily stack centered around Zed and open agent workflows.</p>
                     </div>
                   </div>
@@ -529,7 +551,7 @@
               <div class="music__body">
                 <div class="music__top">
                   <div class="album-art" id="album-art">
-                    <img id="music-cover" src="assets/music/gone-gone-gone.jpg" alt="Gone, Gone, Gone album cover" width="60" height="60" />
+                    <img decoding="async" id="music-cover" src="assets/music/gone-gone-gone.jpg" alt="Gone, Gone, Gone album cover" width="60" height="60" />
                     
                   </div>
                   <div class="music__info">
@@ -556,9 +578,9 @@
               <div class="win__bar"><span class="win__title">Jakarta, ID</span><span class="win__tag">Local time</span></div>
               <div class="loc__body">
                 <p class="loc__time" id="loc-clock">--:-- WIB</p>
-                <p class="loc__note">Designing Grok Bots directly and shipping in public from Jakarta.</p>
+                <p class="loc__note">Building tools and shipping in public from Jakarta.</p>
                 <div class="loc__rows">
-                  <div class="loc__row"><span>Daily editor</span><strong class="loc__editor"><img src="assets/tools/zed.png?v=13" alt="" width="14" height="14" />Zed</strong></div>
+                  <div class="loc__row"><span>Daily editor</span><strong class="loc__editor"><img decoding="async" src="assets/tools/zed.png?v=13" alt="" width="14" height="14" />Zed</strong></div>
                   <div class="loc__row"><span>Status</span><strong class="accent-txt">Shipping in public</strong></div>
                 </div>
               </div>
@@ -569,32 +591,29 @@
         </div>
       </div>
 
-      <!-- Bottom Genie Dock: All 8 Real Official Tool Icons -->
+      <!-- Bottom Genie Dock: All 7 Real Official Tool Icons -->
       <div class="dock-wrap">
         <div class="genie-dock" id="genie-dock" aria-label="Tools I use">
           <a class="dock-item" href="https://zed.dev" target="_blank" rel="noopener" data-tip="Zed">
-            <img src="assets/tools/zed.png?v=13" alt="Zed" width="24" height="24" />
+            <img decoding="async" src="assets/tools/zed.png?v=13" alt="Zed" width="24" height="24" />
           </a>
           <a class="dock-item" href="https://pen.dev" target="_blank" rel="noopener" data-tip="pen.dev">
-            <img src="assets/tools/pen.png?v=13" alt="pen.dev" width="24" height="24" />
+            <img decoding="async" src="assets/tools/pen.png?v=13" alt="pen.dev" width="24" height="24" />
           </a>
           <a class="dock-item" href="https://openbot.run" target="_blank" rel="noopener" data-tip="OpenBot">
-            <img src="assets/tools/openbot.svg?v=13" alt="OpenBot" width="24" height="24" />
-          </a>
-          <a class="dock-item" href="https://grok.com/product/bot" target="_blank" rel="noopener" data-tip="Grok Bot">
-            <img src="assets/tools/grok-bot.svg?v=13" alt="Grok Bot" width="24" height="24" />
+            <img decoding="async" src="assets/tools/openbot.svg?v=13" alt="OpenBot" width="24" height="24" />
           </a>
           <a class="dock-item" href="https://muse.ai" target="_blank" rel="noopener" data-tip="Muse">
-            <img src="assets/tools/muse.svg?v=13" alt="Muse" width="24" height="24" />
+            <img decoding="async" src="assets/tools/muse.svg?v=13" alt="Muse" width="24" height="24" />
           </a>
           <a class="dock-item" href="https://herdr.dev" target="_blank" rel="noopener" data-tip="Herdr">
-            <img src="assets/tools/herdr.png?v=13" alt="Herdr" width="24" height="24" />
+            <img decoding="async" src="assets/tools/herdr.png?v=13" alt="Herdr" width="24" height="24" />
           </a>
           <a class="dock-item" href="https://opencode.ai" target="_blank" rel="noopener" data-tip="OpenCode">
-            <img src="assets/tools/opencode.svg?v=13" alt="OpenCode" width="24" height="24" />
+            <img decoding="async" src="assets/tools/opencode.svg?v=13" alt="OpenCode" width="24" height="24" />
           </a>
           <a class="dock-item" href="https://pi.dev" target="_blank" rel="noopener" data-tip="Pi">
-            <img src="assets/tools/pi.svg?v=13" alt="Pi" width="24" height="24" />
+            <img decoding="async" src="assets/tools/pi.svg?v=13" alt="Pi" width="24" height="24" />
           </a>
         </div>
       </div>
@@ -605,7 +624,7 @@
          ================================================================ -->
     <section class="scene scene--contact" id="scene-contact" data-active="false" inert aria-label="Contact">
       <div class="contact__bg" aria-hidden="true">
-        <img src="assets/bg/ascii-hall.jpg" alt="" loading="eager" width="1920" height="1080" />
+        <img decoding="async" src="assets/bg/ascii-hall.webp" alt="" loading="eager" width="1920" height="1080" />
       </div>
 
       <div class="contact__inner" id="contact-inner">
@@ -654,7 +673,7 @@
             <div class="imsg-header">
               <span class="imsg-back" aria-hidden="true">&lsaquo;</span>
               <div class="imsg-contact">
-                <img class="imsg-contact__ava" src="assets/avatar-atarvano.jpg?v=2" alt="Atarvano" width="28" height="28" />
+                <img decoding="async" class="imsg-contact__ava" src="assets/avatar-atarvano.jpg?v=2" alt="Atarvano" width="28" height="28" />
                 <div class="imsg-contact__meta">
                   <strong class="imsg-contact__name">Atarvano <span class="imsg-active-dot" aria-hidden="true"></span></strong>
                   <span class="imsg-contact__sub">anything you want to talk about?</span>
@@ -684,7 +703,7 @@
             <a class="pill-btn" href="https://github.com/Atarvano" target="_blank" rel="noopener">GitHub ↗</a>
             <a class="pill-btn" href="mailto:irvanheldyfauzan96@gmail.com">Email ↗</a>
             <button class="pill-btn" id="copy-email" type="button" data-email="irvanheldyfauzan96@gmail.com">[copy email]</button>
-            <a class="pill-btn" href="mailto:irvanheldyfauzan96@gmail.com?subject=LinkedIn%20connect&amp;body=Hey%20Atarvano%2C%20would%20love%20to%20connect%20on%20LinkedIn.">LinkedIn (ask via email)</a>
+            <a class="pill-btn" href="https://www.linkedin.com/in/irvani-heldy-fauzan-4a53102ba" target="_blank" rel="noopener">LinkedIn ↗</a>
           </div>
 
           <div class="contact__foot">
@@ -701,8 +720,8 @@
   <!-- Invisible Scroll Track (#track: 1000dvh) -->
   <div class="track" id="track" aria-hidden="true"></div>
 
-  <script src="activity.js?v=26" defer></script>
-  <script src="ascii-live.js?v=26" defer></script>
-  <script src="motion.js?v=26" defer></script>
+  <script src="activity.js?v=27" defer></script>
+  <script src="ascii-live.js?v=27" defer></script>
+  <script src="motion.js?v=27" defer></script>
 </body>
 </html>

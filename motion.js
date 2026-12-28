@@ -8,7 +8,10 @@
   var REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  var MAX_P = 9.0;
+  var VH = window.innerHeight, VW = window.innerWidth;
+  var TOUCH = matchMedia("(pointer: coarse)").matches || window.innerWidth <= 768;
+  var MAX_P = 11.0;
+  var SHIFT_P = 2.0; // scroll distance given to the new Home hero, in viewport heights
 
   var progEl = document.getElementById("scroll-prog");
   var introOverlay = document.getElementById("intro-overlay");
@@ -20,6 +23,7 @@
   var unlockBtn = document.getElementById("unlock-btn");
 
   var SCENES = {
+    home: document.getElementById("scene-home"),
     chat: document.getElementById("scene-chat"),
     statement: document.getElementById("scene-statement"),
     breath: document.getElementById("scene-breath"),
@@ -83,7 +87,7 @@
   function smoothScrollToU(targetU, durationMs) {
     if (scrollAnimId) cancelAnimationFrame(scrollAnimId);
     var startY = window.scrollY;
-    var endY = Math.round(targetU * MAX_P * innerHeight);
+    var endY = Math.round(targetU * MAX_P * VH);
     if (REDUCED) { window.scrollTo(0, endY); return; }
     var dur = durationMs || 1100;
     var t0 = performance.now();
@@ -209,7 +213,7 @@
       introDone = true;
       if (introOverlay) introOverlay.classList.add("is-done");
       if (lockScreen) lockScreen.classList.remove("is-entering");
-      smoothScrollToU(0.125, 1100);
+      smoothScrollToU(HOME_U, 1200);
     });
   }
 
@@ -296,19 +300,15 @@
     },
     building: {
       q: "what are you building now?",
-      a: "Designing Grok Bots directly and shipping open utilities like vanompp (vanompp.cyou). 1,810 commits in the last year."
+      a: "Building tools and shipping open utilities like vanompp (vanompp.cyou). 1,810 commits in the last year."
     },
     zed: {
       q: "why Zed?",
       a: "Native Rust speed, zero bloat, stays out of my way while vibecoding alongside OpenBot, OpenCode, and Pi."
     },
-    songs: {
-      q: "favorite songs?",
-      a: 'Gone, Gone, Gone (Phillip Phillips, Spider-Man 2) and Ditto (NewJeans). <br><button class="chat-jump-link" type="button" data-jump-music="1">open music player ↓</button>'
-    },
     contact: {
       q: "github / email?",
-      a: "github.com/Atarvano and irvanheldyfauzan96@gmail.com. Always down to build."
+      a: '<a href="https://github.com/Atarvano" target="_blank" rel="noopener">github.com/Atarvano</a>, <a href="https://www.linkedin.com/in/irvani-heldy-fauzan-4a53102ba" target="_blank" rel="noopener">LinkedIn</a>, and irvanheldyfauzan96@gmail.com. Always down to build.'
     }
   };
 
@@ -395,7 +395,7 @@
   // Handle inline "open music player" button inside chat reply
   document.addEventListener("click", function (ev) {
     if (ev.target && ev.target.closest("[data-jump-music]")) {
-      smoothScrollToU(0.79, 1400);
+      smoothScrollToU(DESK_U, 1400);
     }
   });
 
@@ -430,7 +430,7 @@
 
   var jumpDeskBtn = document.getElementById("jump-desktop-btn");
   if (jumpDeskBtn) {
-    jumpDeskBtn.addEventListener("click", function () { smoothScrollToU(0.79, 1300); });
+    jumpDeskBtn.addEventListener("click", function () { smoothScrollToU(DESK_U, 1300); });
   }
 
   /* ---- Interactive Finder Project Preview Pane + Journey Tab ---- */
@@ -664,27 +664,52 @@
     if (vis > 0.005 && !REDUCED) {
       var ty = lerp(26, 0, inT) - outT * 22;
       var sc = lerp(0.965, 1, inT) * lerp(1, 0.955, outT);
-      var bl = lerp(5, 0, inT) + outT * 6;
       el.style.transform = "translate3d(0," + ty.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + ")";
-      el.style.filter = bl > 0.12 ? "blur(" + bl.toFixed(2) + "px)" : "none";
     } else if (vis > 0.005) {
       el.style.transform = "none";
-      el.style.filter = "none";
     }
     return vis;
   }
 
   /* ---- 60fps Critically-Damped Liquid Scroll Loop ---- */
-  var cameraSpring = new CriticallyDampedSpring(0, 52, 14.5, 1);
+  var cameraSpring = TOUCH ? new CriticallyDampedSpring(0, 190, 27.6, 1) : new CriticallyDampedSpring(0, 52, 14.5, 1);
   var folderBreath = new CriticallyDampedSpring(1, 90, 19, 1);
   var lastGathered = 0;
   var lastTime = performance.now();
+
+
+  var folderCX = 0, folderCY = 0;
+  function measureLayout() {
+    VH = window.innerHeight; VW = window.innerWidth;
+    if (!gatherFolder) return;
+    var prev = gatherFolder.style.transform;
+    gatherFolder.style.transform = "none";
+    var fr = gatherFolder.getBoundingClientRect();
+    gatherFolder.style.transform = prev;
+    folderCX = fr.left + fr.width / 2;
+    folderCY = fr.top + fr.height / 2;
+  }
+  var stickers = Array.prototype.slice.call(document.querySelectorAll("#home-stickers .sticker"));
+  function updateHomeStickers(camP, hIn, hOut) {
+    if (REDUCED) return;
+    var drift = (1 - hIn) * 26 + hOut * 70;
+    for (var i = 0; i < stickers.length; i++) {
+      var st = stickers[i];
+      var px = parseFloat(st.getAttribute("data-px") || "0");
+      var py = parseFloat(st.getAttribute("data-py") || "0");
+      st.style.setProperty("--sx", (px * drift).toFixed(2) + "px");
+      st.style.setProperty("--sy", (py * drift).toFixed(2) + "px");
+    }
+  }
+  var HOME_U = 1.60 / MAX_P;
+  var CHAT_U = (1.25 + SHIFT_P) / MAX_P;
+  var DESK_U = (0.79 * 9 + SHIFT_P) / MAX_P;
 
   function tick(now) {
     var dt = Math.min(0.04, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
 
-    var rawP = clamp(window.scrollY / Math.max(1, innerHeight), 0, MAX_P);
+    var rawP = clamp(window.scrollY / Math.max(1, VH), 0, MAX_P);
     if (rawP > 0.01 && !introDone) {
       introDone = true;
       if (introOverlay) introOverlay.classList.add("is-done");
@@ -694,21 +719,29 @@
     if (REDUCED) cameraSpring.snap(rawP);
     else { cameraSpring.target = rawP; cameraSpring.step(dt); }
 
-    var u = clamp(cameraSpring.x / MAX_P, 0, 1);
-    if (progEl) progEl.style.transform = "scaleX(" + u.toFixed(4) + ")";
+    var camP = cameraSpring.x;
+    var u = clamp((camP - SHIFT_P) / 9, 0, 1);
+    if (progEl) progEl.style.transform = "scaleX(" + clamp(camP / MAX_P, 0, 1).toFixed(4) + ")";
 
     // 0. Lock Screen: 100% Continuous Scroll-Driven Glide
     if (lockScreen && introDone) {
-      var lOut = smootherstep(0.00, 0.105, u);
+      var uLock = clamp(camP / 9, 0, 1);
+      var lOut = smootherstep(0.00, 0.105, uLock);
       var lVis = 1 - lOut;
       lockScreen.style.opacity = lVis.toFixed(4);
       lockScreen.style.visibility = lVis > 0.005 ? "visible" : "hidden";
       lockScreen.style.pointerEvents = lVis > 0.35 ? "auto" : "none";
       if (!REDUCED) {
         lockScreen.style.transform = "translate3d(0," + (-lOut * 100).toFixed(2) + "%,0) scale(" + lerp(1, 0.94, lOut).toFixed(4) + ")";
-        lockScreen.style.filter = lOut > 0.02 ? "blur(" + (lOut * 6).toFixed(2) + "px)" : "none";
       }
     }
+
+
+    // 0b. Home hero, between the lock screen and the chat
+    var hIn = smootherstep(0.62, 1.25, camP);
+    var hOut = smootherstep(1.95, 2.55, camP);
+    var hVis = applySceneContinuous(SCENES.home, hIn, hOut);
+    if (hVis > 0.005) updateHomeStickers(camP, hIn, hOut);
 
     // 1. Scene 1: iMessage Intro
     var cIn = smootherstep(0.02, 0.115, u);
@@ -740,12 +773,11 @@
 
       var targetX = 0, targetY = 0;
       if (gatherFolder) {
-        var fr = gatherFolder.getBoundingClientRect();
-        targetX = (fr.left + fr.width / 2) - innerWidth / 2;
-        targetY = (fr.top + fr.height / 2) - innerHeight / 2;
+        targetX = folderCX - VW / 2;
+        targetY = folderCY - VH / 2;
       }
-      var spreadX = innerWidth < 760 ? clamp((innerWidth - 96) / 760, 0.34, 0.48) : clamp(innerWidth / 1280, 0.72, 1.06);
-      var spreadY = innerWidth < 760 ? 0.76 : 1.0;
+      var spreadX = VW < 760 ? clamp((VW - 96) / 760, 0.34, 0.48) : clamp(VW / 1280, 0.72, 1.06);
+      var spreadY = VW < 760 ? 0.76 : 1.0;
       var gathered = 0;
 
       for (var ti = 0; ti < gatherTools.length; ti++) {
@@ -802,7 +834,7 @@
     if (fVis > 0.005) {
       if (burstFolder) burstFolder.style.transform = "scale(" + (lerp(0.86, 1, fIn) * lerp(1, 1.28, fOut)).toFixed(4) + ")";
       if (burstFlap) burstFlap.style.transform = "rotateX(" + (-fOpen * 58).toFixed(2) + "deg)";
-      var bSpread = innerWidth < 760 ? 0.5 : 1.0;
+      var bSpread = VW < 760 ? 0.5 : 1.0;
       for (var bi = 0; bi < burstCards.length; bi++) {
         var bv = BURST_VECS[bi] || BURST_VECS[0];
         var loc = smootherstep(0.62 + bi * 0.008, 0.73 + bi * 0.008, u);
@@ -826,8 +858,6 @@
         var wt = smootherstep(0.675 + wi * 0.016, 0.755 + wi * 0.016, u);
         wEl.style.opacity = wt.toFixed(4);
         wEl.style.transform = "translate3d(0," + lerp(24, 0, wt).toFixed(2) + "px,0) scale(" + lerp(0.96, 1, wt).toFixed(4) + ")";
-        var wbl = lerp(4, 0, wt);
-        wEl.style.filter = wbl > 0.12 ? "blur(" + wbl.toFixed(2) + "px)" : "none";
       }
     }
 
@@ -835,9 +865,36 @@
     var ctIn = smootherstep(0.855, 0.955, u);
     applySceneContinuous(SCENES.contact, ctIn, 0);
 
-    requestAnimationFrame(tick);
+    if (sVis <= 0.005) folderBreath.step(dt);
+
+    var camSettled = Math.abs(cameraSpring.target - cameraSpring.x) < 0.0001 && Math.abs(cameraSpring.v) < 0.0001;
+    var folderSettled = Math.abs(1 - folderBreath.x) < 0.0005 && Math.abs(folderBreath.v) < 0.0005;
+    if (camSettled && folderSettled) { looping = false; return; }
+    rafId = requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+  var looping = false, rafId = 0;
+  function wake() {
+    if (looping) return;
+    looping = true;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+  measureLayout();
+  wake();
+
+  window.addEventListener("scroll", wake, { passive: true });
+  var resizeTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { measureLayout(); wake(); }, 120);
+  });
+  window.addEventListener("click", wake, { passive: true });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
+
+  var sayHi = document.getElementById("home-say-hi");
+  var seeWork = document.getElementById("home-see-work");
+  if (sayHi) sayHi.addEventListener("click", function () { smoothScrollToU(CHAT_U, 1400); wake(); });
+  if (seeWork) seeWork.addEventListener("click", function () { smoothScrollToU(DESK_U, 1600); wake(); });
 
   /* ---- Desktop-only Lenis ---- */
   if (FINE && !REDUCED) {
@@ -853,8 +910,19 @@
             return !!(sc && sc.scrollHeight > sc.clientHeight + 2);
           }
         });
-        function rafLenis(time) { lenis.raf(time); requestAnimationFrame(rafLenis); }
-        requestAnimationFrame(rafLenis);
+        var lenisOn = false;
+        function rafLenis(time) {
+          lenis.raf(time);
+          if (lenis.isScrolling) requestAnimationFrame(rafLenis);
+          else lenisOn = false;
+        }
+        function wakeLenis() {
+          if (lenisOn) return;
+          lenisOn = true;
+          requestAnimationFrame(rafLenis);
+        }
+        window.addEventListener("wheel", wakeLenis, { passive: true });
+        window.addEventListener("scroll", wakeLenis, { passive: true });
       })
       .catch(function () {});
   }
