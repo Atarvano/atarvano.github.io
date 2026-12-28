@@ -594,10 +594,10 @@
       preview: "assets/music/gone-gone-gone.m4a"
     },
     {
-      title: "Release the Cure",
-      sub: "Indecision · Release the Cure",
-      cover: "assets/music/release-the-cure.jpg",
-      preview: "assets/music/release-the-cure.m4a"
+      title: "the cure",
+      sub: "Olivia Rodrigo · the cure - Single",
+      cover: "assets/music/the-cure.jpg",
+      preview: "assets/music/the-cure.m4a"
     },
     {
       title: "love.",

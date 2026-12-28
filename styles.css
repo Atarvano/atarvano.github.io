@@ -3325,3 +3325,45 @@ code, kbd {
   opacity: 0;
   visibility: hidden;
 }
+
+/* v30: auto-typing hero verb, sticker micro-bounce, live weather dot */
+.verb.is-auto .verb__frame { opacity: 1; transform: scale(1); }
+.verb.is-auto .verb__word::after {
+  content: "";
+  display: inline-block;
+  width: 0.055em;
+  min-width: 2px;
+  height: 0.78em;
+  margin-left: 0.05em;
+  background: #da5c2c;
+  vertical-align: -0.04em;
+  animation: verbCaret 1s steps(1, end) infinite;
+}
+.verb.is-editing .verb__word::after { display: none; }
+@keyframes verbCaret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.sticker__float.is-micro { animation: stickerMicro 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes stickerMicro {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  40% { transform: translate3d(0, -5px, 0) scale(1.045); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+.wx-pill__live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #da5c2c;
+  flex: none;
+  animation: wxPulse 2.2s ease-in-out infinite;
+}
+@keyframes wxPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.45; }
+}
+.ios-switch__thumb {
+  transition: transform 340ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .verb.is-auto .verb__word::after,
+  .sticker__float.is-micro,
+  .wx-pill__live { animation: none; }
+}
