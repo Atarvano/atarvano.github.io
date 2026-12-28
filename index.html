@@ -1,69 +1,104 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f3f2ef" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atarvano</title>
+  <meta name="description" content="Atarvano. Professional Larper | Professional Vibecoder. Shipping in public from Jakarta." />
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230a0a0a'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='%23da5c2c'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script>
     (function () {
-      document.documentElement.classList.add("js");
-      var KEY = "theme", t = null;
-      try { t = localStorage.getItem(KEY); } catch (e) {}
-      if (t !== "light" && t !== "dark") {
-        t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-      }
-      var r = document.documentElement;
-      r.setAttribute("data-theme", t);
-      r.style.colorScheme = t;
-      var color = t === "light" ? "#f3f2ef" : "#000000";
-      var metas = document.querySelectorAll('meta[name="theme-color"]');
-      for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", color);
+      try {
+        var saved = localStorage.getItem("atarvano-v21-theme");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.colorScheme = theme;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", theme === "light" ? "#f4f2ee" : "#0a0a0a");
+      } catch (e) {}
     })();
   </script>
-  <title>Atarvano · Irvan, front end web developer</title>
-  <meta name="description" content="Atarvano is the personal site of Irvan, a front end web developer. Pinned projects and recent public activity from GitHub.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
-  <script src="activity.js" defer></script>
-  <script src="motion.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=26" />
 </head>
-<body id="top">
-  <a class="skip" href="#main">Skip to content</a>
+<body>
+  <!-- 2px scroll-progress hairline (zero top navbar) -->
+  <div class="scroll-prog" id="scroll-prog" aria-hidden="true"></div>
 
-  <!-- v7 layout: one reading column with sections that break out wider when their content needs room.
-       Navigation is a tmux status line pinned to the bottom of the screen, where tmux keeps it. -->
-  <header class="bar">
-    <a class="bar__session" href="#top" aria-label="Atarvano, back to top"><span aria-hidden="true">[</span>atarvano<span aria-hidden="true">]</span></a>
-    <nav class="bar__nav" aria-label="Sections">
-      <ul>
-        <li><a href="#work" data-win="work"><span class="bar__n" aria-hidden="true">1:</span>work</a></li>
-        <li><a href="#readme" data-win="readme"><span class="bar__n" aria-hidden="true">2:</span>readme</a></li>
-        <li><a href="#log" data-win="log"><span class="bar__n" aria-hidden="true">3:</span>log</a></li>
-        <li><a href="#contact" data-win="contact"><span class="bar__n" aria-hidden="true">4:</span>contact</a></li>
-      </ul>
-    </nav>
-    <span class="bar__ed">zed</span>
-    <button type="button" class="bar__theme" data-theme-toggle aria-label="Switch to light theme">
-      <span aria-hidden="true">[</span><span class="bar__theme-name">light</span><span aria-hidden="true">]</span>
-    </button>
-    <a class="bar__gh" href="https://github.com/Atarvano">github.com/Atarvano</a>
-  </header>
+  <!-- Minimal corner dark/light mode toggle pill -->
+  <button class="theme-pill" id="theme-toggle" type="button" aria-label="Toggle dark and light theme">
+    <span class="theme-pill__dot" aria-hidden="true"></span>
+    <span class="theme-pill__label" id="theme-pill-label">dark</span>
+  </button>
 
-  <main id="main" class="page">
+  <!-- ====================================================================
+       OPENING BEAT 0a (0s - 4.4s): UNHURRIED 3-BEAT RACK-FOCUS MORPH
+       ==================================================================== -->
+  <div class="intro-overlay" id="intro-overlay" aria-hidden="true">
+    <div class="intro-overlay__photo" aria-hidden="true"></div>
+    <canvas class="ascii-live ascii-live--intro" id="ascii-intro" aria-hidden="true"></canvas>
+    <div class="intro-frame" id="intro-frame" data-step="0">
+      <div class="intro-stage intro-stage--ascii">
+        <pre class="intro-glyph">  .::::::.
+ ::+#@@#+::
+::+@====@+::
+::+#@##@#+::
+  '::::::'</pre>
+      </div>
+      <div class="intro-stage intro-stage--halftone">
+        <img src="assets/halftone-bust-720.webp" alt="" width="140" height="140" />
+      </div>
+      <div class="intro-stage intro-stage--avatar">
+        <img src="assets/avatar-atarvano.jpg?v=2" alt="" width="140" height="140" />
+      </div>
+    </div>
+    <p class="intro-caption" id="intro-caption">jakarta, id · 6.2° S</p>
+  </div>
 
-    <!-- Intro: identity row, the handle as the one big typographic moment, then plain prose with inline links. -->
-    <section class="intro reveal" aria-labelledby="name">
-      <!-- Background art: a halftone from @alimdesigner_'s "20 halftone backgrounds, use them in your projects"
-           (https://x.com/alimdesigner_/status/2126999882657603887), the laurel-crowned bust, re-drawn as 130 columns of ASCII text.
-           Decorative, so hidden from screen readers. Glyphs are #404040 (one step darker on phones), so all text over them keeps AA. -->
-      <pre class="intro__art" aria-hidden="true">                                                       .-:
+  <!-- ====================================================================
+       OPENING BEAT 0b: AXIOM ASCII LOCK SCREEN (100% SCROLL-DRIVEN)
+       ==================================================================== -->
+  <div class="lock-screen" id="lock-screen" aria-label="Start screen">
+    <div class="lock-screen__photo" aria-hidden="true"></div>
+    <div class="lock-screen__ascii" aria-hidden="true">
+      <canvas class="ascii-live" id="ascii-lock"></canvas>
+    </div>
+
+    <div class="lock-screen__top">
+      <p class="lock-screen__date" id="lock-date">Mon, Dec 28 · Jakarta WIB</p>
+      <div class="lock-screen__clock" id="lock-clock" aria-live="off">00:00</div>
+      <p class="lock-screen__sub">atarvano.is-a.dev</p>
+    </div>
+
+    <div class="lock-screen__bottom">
+      <button class="notif-pill" id="unlock-btn" type="button">
+        <img class="notif-pill__avatar" src="assets/avatar-atarvano.jpg?v=2" alt="Atarvano" width="40" height="40" />
+        <span class="notif-pill__body">
+          <span class="notif-pill__head">
+            <strong>Atarvano</strong>
+            <span class="notif-pill__time">now</span>
+          </span>
+          <span class="notif-pill__msg">hey, got a minute?</span>
+        </span>
+      </button>
+      <p class="lock-screen__hint">tap or scroll to open ↓</p>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       PINNED 100dvh CINEMA STAGE (#stage)
+       ==================================================================== -->
+  <div class="stage" id="stage">
+
+    <!-- ================================================================
+         SCENE 1: AUTHENTIC iMESSAGE UI CONVERSATION INTRO
+         ================================================================ -->
+    <section class="scene scene--chat" id="scene-chat" data-active="true" aria-label="Conversation">
+      <div class="chat-bg-ascii" aria-hidden="true">
+        <pre class="ascii-art">                                                       .-:
                                                     :-+*=
                                               .: -=+=+*-        ...  :.
                                              :-=+*++**+         -::::::.
@@ -153,170 +188,429 @@
      .##***##++=-=*##*=.     .=***#*+*#%#*****-  -++-:   .:                                                    ..
      =###***++=--=##%#+:      :+*+##**#%%#***#*=. :+++=-  .:::.                                               .::
      +##*++*++=--=##%#+:      :+***#***####++*#*-  :=+*+=:  :=+=:                                             :=:</pre>
-      <div class="intro__inner">
-      <div class="who">
-        <img class="who__avatar" src="assets/avatar-atarvano.jpg?v=2" width="56" height="56" fetchpriority="high"
-             alt="Atarvano's GitHub avatar: an illustrated character with dark hair and round glasses">
-        <p class="who__text"><span class="who__name">Irvan</span><span class="who__role">Front end web developer <span class="dim" aria-hidden="true">·</span> @Atarvano</span></p>
       </div>
 
-      <p class="cmd" aria-hidden="true"><span class="dim">~ $</span> whoami</p>
-      <h1 class="intro__name" id="name">Atarvano<span class="cursor" aria-hidden="true"></span></h1>
-      <div class="intro__status">
-      <p class="intro__caption intro__caption--roles"><span class="intro__role">Professional Larper</span> <span class="intro__role"><span class="intro__sep" aria-hidden="true">|</span> Professional Vibecoder</span></p>
-      </div>
+      <div class="imsg-card" id="chat-shell">
+        <div class="imsg-header">
+          <span class="imsg-back" aria-hidden="true">&lsaquo;</span>
+          <div class="imsg-contact">
+            <img class="imsg-contact__ava" src="assets/avatar-atarvano.jpg?v=2" alt="Atarvano" width="32" height="32" />
+            <div class="imsg-contact__meta">
+              <strong class="imsg-contact__name">Atarvano <span class="imsg-active-dot" aria-hidden="true"></span></strong>
+              <span class="imsg-contact__sub" id="chat-clock">Jakarta · --:-- WIB</span>
+            </div>
+          </div>
+          <span class="imsg-tag">iMessage</span>
+        </div>
 
-      <div class="intro__prose">
-        <p>Hi, my name is Irvan and I'm a front end web developer. My stack is JavaScript, React, HTML and CSS, with Tailwind CSS, Bootstrap, Node.js and Git around them, and Zed as the editor.</p>
-        <p>The code lives on <a href="https://github.com/Atarvano">GitHub</a>: 40 public repos since June 2023. The latest pinned one is <a href="https://vanompp.cyou">vanompp</a>. You can also <a href="#contact">write to me</a>.</p>
-      </div>
-      </div>
-    </section>
+        <div class="imsg-thread" id="chat-log-1" data-scrolls>
+          <p class="imsg-stamp" id="imsg-stamp-1">Today · Jakarta WIB</p>
+          <div class="bubble bubble--visitor">
+            <p class="bubble__text imsg-tail-out">sure, who's this?</p>
+          </div>
+          <div class="bubble bubble--me">
+            <div class="bubble__stack">
+              <p class="bubble__text bubble__text--strong">Atarvano.</p>
+              <p class="bubble__text imsg-tail-in">Professional Larper | Professional Vibecoder</p>
+            </div>
+          </div>
+          <p class="imsg-receipt" id="imsg-receipt-1">Read · --:-- WIB</p>
+        </div>
 
-    <!-- Work: a full-width rail that scrolls sideways and starts on the reading column's left edge. -->
-    <section class="sec sec--work full reveal" id="work" aria-labelledby="work-title">
-      <div class="sec__row enter">
-        <h2 class="sec__label" id="work-title"><span class="dim" aria-hidden="true">$ </span>ls -l ~/pinned</h2>
-        <div class="rail__ctrl">
-          <span class="sec__meta">4 pinned</span>
-          <button class="rail__btn" type="button" data-dir="-1" aria-controls="rail" aria-label="Previous project"><span aria-hidden="true">&lt;</span></button>
-          <button class="rail__btn" type="button" data-dir="1" aria-controls="rail" aria-label="Next project"><span aria-hidden="true">&gt;</span></button>
+        <div class="imsg-footer">
+          <div class="chat-chips" id="chat-chips-1" aria-label="Quick questions">
+            <button class="chip" type="button" data-q="who">who are you?</button>
+            <button class="chip" type="button" data-q="building">what are you building now?</button>
+            <button class="chip" type="button" data-q="zed">why Zed?</button>
+            <button class="chip" type="button" data-q="songs">favorite songs?</button>
+            <button class="chip" type="button" data-q="contact">github / email?</button>
+          </div>
+          <form class="imsg-composer" id="chat-form-1">
+            <input class="imsg-input" id="chat-input-1" type="text" placeholder="iMessage" autocomplete="off" />
+            <button class="imsg-send" type="submit" aria-label="Send message">&uarr;</button>
+          </form>
         </div>
       </div>
 
-      <!-- Same four repos as github.com/Atarvano. vanompp gets the wide card: it is the only one with a full description and a live site. -->
-      <ol class="rail" id="rail" tabindex="0" aria-label="Pinned projects, scroll sideways">
-        <li class="card card--feature">
-          <p class="card__path"><span class="star" aria-hidden="true">*</span> Atarvano/vanompp <span class="dim">· latest pinned</span></p>
-          <h3 class="card__name card__name--big"><a href="https://github.com/Atarvano/vanompp">vanompp</a></h3>
-          <p class="card__desc">A lightweight Laragon/XAMPP Lite designed for students, especially vocational high school (RPL/PPLG) and first-year university students. It provides a simple, ready-to-use local development environment for learning and building web applications with PHP, MySQL, and Apache.</p>
-          <dl class="card__meta">
-            <div><dt>language</dt><dd><span class="sw" aria-hidden="true"></span>Rust</dd></div>
-            <div><dt>forks</dt><dd>1</dd></div>
-            <div><dt>created</dt><dd><time datetime="2026-08-04">4 Aug 2026</time></dd></div>
-            <div><dt>last push</dt><dd><time datetime="2026-08-18">18 Aug 2026</time></dd></div>
-          </dl>
-          <p class="card__links"><a class="btn btn--ghost" href="https://vanompp.cyou">Visit vanompp.cyou</a></p>
-        </li>
-        <li class="card card--link">
-          <p class="card__path">Atarvano/UangKas</p>
-          <h3 class="card__name"><a href="https://github.com/Atarvano/UangKas">UangKas</a></h3>
-          <p class="card__desc"><span lang="id">UangKas - Solusi Uang Kas Digital</span></p>
-          <dl class="card__meta">
-            <div><dt>language</dt><dd><span class="sw" aria-hidden="true"></span>PHP</dd></div>
-            <div><dt>stars</dt><dd>2</dd></div>
-            <div><dt>last push</dt><dd><time datetime="2025-06-04">4 Jun 2025</time></dd></div>
-          </dl>
-        </li>
-        <li class="card card--link">
-          <p class="card__path">Atarvano/BijakOsis</p>
-          <h3 class="card__name"><a href="https://github.com/Atarvano/BijakOsis">BijakOsis</a></h3>
-          <p class="card__desc card__desc--none">No description on GitHub yet.</p>
-          <dl class="card__meta">
-            <div><dt>language</dt><dd><span class="sw" aria-hidden="true"></span>Blade</dd></div>
-            <div><dt>forks</dt><dd>2</dd></div>
-            <div><dt>last push</dt><dd><time datetime="2025-10-13">13 Oct 2025</time></dd></div>
-          </dl>
-        </li>
-        <li class="card card--link">
-          <p class="card__path">Atarvano/qwen-account-creator</p>
-          <h3 class="card__name"><a href="https://github.com/Atarvano/qwen-account-creator">qwen-account-creator</a></h3>
-          <p class="card__desc card__desc--none">No description on GitHub yet.</p>
-          <dl class="card__meta">
-            <div><dt>language</dt><dd><span class="sw" aria-hidden="true"></span>JavaScript</dd></div>
-            <div><dt>stars</dt><dd>1</dd></div>
-            <div><dt>last push</dt><dd><time datetime="2026-03-14">14 Mar 2026</time></dd></div>
-          </dl>
-        </li>
-      </ol>
+      <p class="scene-cue scene-cue--bottom">scroll to read ↓</p>
     </section>
 
-    <!-- README: quote plate breaks out wider; stack and languages return to the reading column. -->
-    <section class="sec sec--readme reveal" id="readme" aria-labelledby="readme-title">
-      <div class="sec__row enter">
-        <h2 class="sec__label" id="readme-title"><span class="dim" aria-hidden="true">$ </span>cat README.md</h2>
-        <a class="sec__meta" href="https://github.com/Atarvano/Atarvano">source</a>
+    <!-- ================================================================
+         SCENE 2: WORD-BY-WORD STATEMENT + LIVE WIDGETS + 8 TOOLS GATHERING
+         ================================================================ -->
+    <section class="scene scene--statement" id="scene-statement" data-active="false" inert aria-label="Statement">
+      <div class="statement__photo" aria-hidden="true"></div>
+      <div class="statement__bg" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 720px)" srcset="assets/halftone-bust-720.webp" />
+          <img src="assets/halftone-bust-1400.webp" alt="" loading="eager" />
+        </picture>
       </div>
 
-      <!-- Halftone background by @alimdesigner_, from "20 halftone backgrounds, use them in your projects":
-           https://x.com/alimdesigner_/status/2126999882657603887
-           Converted to grayscale and darkened to sit in the Axiom neutrals. A classical bust next to a quote; decorative, so alt="". -->
-      <div class="plate wide enter" style="--d:80ms">
-        <img class="plate__img" src="assets/halftone-bust-1400.webp"
-             srcset="assets/halftone-bust-720.webp 720w, assets/halftone-bust-1400.webp 1400w"
-             sizes="(max-width: 720px) calc(100vw - 40px), 1080px"
-             width="1400" height="651" alt="" loading="lazy" decoding="async">
-        <blockquote class="quote">
-          <p>&ldquo;Without Larping, Life would be a mistake&rdquo;</p>
-        </blockquote>
+      <div class="gather-field" id="gather-field" aria-hidden="true">
+        <div class="g-tool" data-tool="0" data-ox="-465" data-oy="-205" data-rot="-9">
+          <img src="assets/tools/zed.png?v=13" alt="" width="22" height="22" />
+          <span>Zed</span>
+        </div>
+        <div class="g-tool" data-tool="1" data-ox="455" data-oy="-195" data-rot="8">
+          <img src="assets/tools/pen.png?v=13" alt="" width="22" height="22" />
+          <span>pen.dev</span>
+        </div>
+        <div class="g-tool" data-tool="2" data-ox="-515" data-oy="-8" data-rot="6">
+          <img src="assets/tools/openbot.svg?v=13" alt="" width="22" height="22" />
+          <span>OpenBot</span>
+        </div>
+        <div class="g-tool" data-tool="3" data-ox="505" data-oy="6" data-rot="-7">
+          <img src="assets/tools/grok-bot.svg?v=13" alt="" width="22" height="22" />
+          <span>Grok Bot</span>
+        </div>
+        <div class="g-tool" data-tool="4" data-ox="-445" data-oy="195" data-rot="-6">
+          <img src="assets/tools/muse.svg?v=13" alt="" width="22" height="22" />
+          <span>Muse</span>
+        </div>
+        <div class="g-tool" data-tool="5" data-ox="450" data-oy="190" data-rot="9">
+          <img src="assets/tools/herdr.png?v=13" alt="" width="22" height="22" />
+          <span>Herdr</span>
+        </div>
+        <div class="g-tool" data-tool="6" data-ox="-135" data-oy="-250" data-rot="5">
+          <img src="assets/tools/opencode.svg?v=13" alt="" width="22" height="22" />
+          <span>OpenCode</span>
+        </div>
+        <div class="g-tool" data-tool="7" data-ox="145" data-oy="240" data-rot="-5">
+          <img src="assets/tools/pi.svg?v=13" alt="" width="22" height="22" />
+          <span>Pi</span>
+        </div>
       </div>
 
-      <div class="stack enter" style="--d:140ms">
-        <h3 class="mini"><span class="dim" aria-hidden="true">$ </span>ls ~/stack</h3>
-        <ul class="stack__list">
-          <li>JavaScript</li><li>React</li><li>HTML</li><li>CSS</li><li>Tailwind CSS</li><li>Bootstrap</li><li>Node.js</li><li>Git</li><li><span class="dim">editor</span> Zed</li>
-        </ul>
-      </div>
+      <div class="statement__inner" id="statement-inner">
+        <p class="statement__quote" aria-label="Without Larping, Life would be a mistake.">
+          <span class="s-word">Without</span>
+          <span class="s-word s-word--accent">Larping,</span>
+          <span class="s-word">Life</span>
+          <span class="s-word">would</span>
+          <span class="s-word">be</span>
+          <span class="s-word">a</span>
+          <span class="s-word">mistake.</span>
+        </p>
 
-      <!-- Counts are the primary language GitHub reports for each of the 40 public repos (snapshot 1 Dec 2026). -->
-      <div class="langs enter" style="--d:200ms">
-        <h3 class="mini"><span class="dim" aria-hidden="true">$ </span>languages across 40 public repos</h3>
-        <ol class="langs__list">
-          <li style="--n:8"><span class="langs__name">PHP</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">8</span></li>
-          <li style="--n:6"><span class="langs__name">HTML</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">6</span></li>
-          <li style="--n:6"><span class="langs__name">JavaScript</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">6</span></li>
-          <li style="--n:3"><span class="langs__name">CSS</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">3</span></li>
-          <li style="--n:2"><span class="langs__name">Astro</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">2</span></li>
-          <li style="--n:2"><span class="langs__name">TypeScript</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">2</span></li>
-          <li style="--n:6"><span class="langs__name">Other</span><span class="langs__bar" aria-hidden="true"></span><span class="langs__count">6</span></li>
-        </ol>
-        <p class="langs__note">Other: Svelte, Rust, Go, Blade, Dart, one each. 8 repos report no language.</p>
-      </div>
-    </section>
-
-    <!-- Shipping: contribution calendar baked from GitHub (assets/contributions.json), last year ending 2 Dec 2026. -->
-    <section class="sec sec--log reveal" id="log" aria-labelledby="log-title">
-      <div class="ship__row enter">
-        <h2 class="ship__title" id="log-title">Shipping in public</h2>
-        <a class="ship__handle" href="https://github.com/Atarvano">@Atarvano</a>
-      </div>
-
-      <p class="ship__count enter"><b class="ship__n">1,810</b> <span class="ship__unit">contributions in the last year</span></p>
-
-      <div class="ship__grid-wrap enter">
-        <div class="ship__grid" role="img" aria-label="1,810 GitHub contributions in the last year"></div>
-        <noscript><p class="ship__note">The grid is drawn from a saved copy of the GitHub contribution calendar. See it live on <a href="https://github.com/Atarvano">github.com/Atarvano</a>.</p></noscript>
-      </div>
-
-      <div class="tools enter">
-        <h3 class="tools__label">Tools I use</h3>
-        <ul class="tools__list">
-          <li><a href="https://zed.dev"><img src="assets/tools/zed.png?v=13" class="tool__icon tool__icon--invert" width="16" height="16" alt=""> Zed</a></li>
-          <li><a href="https://pen.dev"><img src="assets/tools/pen.png?v=13" class="tool__icon" width="16" height="16" alt=""> pen.dev</a></li>
-          <li><a href="https://openbot.run"><img src="assets/tools/openbot.svg?v=13" class="tool__icon" width="16" height="16" alt=""> OpenBot</a></li>
-          <li><a href="https://grok.com/product/bot"><img src="assets/tools/grok-bot.svg?v=13" class="tool__icon tool__icon--invert" width="16" height="16" alt=""> Grok Bot</a></li>
-          <li><a href="https://muse.ai"><img src="assets/tools/muse.svg?v=13" class="tool__icon" width="16" height="16" alt=""> Muse</a></li>
-          <li><a href="https://herdr.dev"><img src="assets/tools/herdr.png?v=13" class="tool__icon" width="16" height="16" alt=""> Herdr</a></li>
-          <li><a href="https://opencode.ai"><img src="assets/tools/opencode.svg?v=13" class="tool__icon tool__icon--invert" width="13" height="16" alt=""> OpenCode</a></li>
-          <li><a href="https://pi.dev"><img src="assets/tools/pi.svg?v=13" class="tool__icon tool__icon--invert" width="16" height="16" alt=""> Pi</a></li>
-        </ul>
+        <p class="statement__build">
+          <span class="s-word2">Based</span>
+          <span class="s-word2">in</span>
+          <span class="inline-badge" id="stmt-jakarta">
+            <span class="inline-badge__dot" aria-hidden="true"></span>
+            <span id="stmt-wib">Jakarta · --:-- WIB</span>
+          </span>
+          <span class="s-word2">I</span>
+          <span class="s-word2">build</span>
+          <span class="s-word2">with</span>
+          <span class="folder-pill" id="gather-folder">
+            <span class="folder-pill__tab" aria-hidden="true"></span>
+            <span class="folder-pill__path">~/atarvano</span>
+            <span class="folder-pill__count" id="gather-count">0/8</span>
+          </span>
+          <span class="s-word2">and</span>
+          <span class="s-word2">make</span>
+          <span class="s-word2">things</span>
+          <button class="inline-theme" id="inline-theme-toggle" type="button" aria-label="Switch dark and light mode">
+            <span class="inline-theme__opt" id="inline-opt-dark">dark</span>
+            <span class="inline-theme__sep">/</span>
+            <span class="inline-theme__opt" id="inline-opt-light">light</span>
+          </button>
+          <span class="s-word2">to</span>
+          <span class="s-word2">use.</span>
+        </p>
       </div>
     </section>
 
-    <!-- Contact: breaks out wide and closes the page with the ASCII self-portrait next to the call to write. -->
-    <section class="sec sec--contact wide reveal" id="contact" aria-labelledby="contact-title">
-      <!-- Backdrop: photo 5 from @alimdesigner_'s "20 ascii backgrounds"
-           (https://x.com/alimdesigner_/status/2125890614646722855/photo/5). A vaulted hall with a shaft of light,
-           converted to grayscale and capped at #404040 so every line of text on it keeps AA. -->
-      <img class="contact__bg" src="assets/halftone-vault-1600.webp"
-           srcset="assets/halftone-vault-800.webp 800w, assets/halftone-vault-1600.webp 1600w" sizes="100vw"
-           width="1600" height="900" alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <div class="sec__row enter">
-        <p class="sec__label" aria-hidden="true"><span class="dim">$ </span>echo $EMAIL</p>
+    <!-- ================================================================
+         SCENE 3: QUIET BREATH BEAT
+         ================================================================ -->
+    <section class="scene scene--breath" id="scene-breath" data-active="false" inert aria-label="Transition">
+      <div class="breath-shell" id="breath-shell">
+        <div class="bubble bubble--visitor">
+          <p class="bubble__text imsg-tail-out">can I see what you ship?</p>
+        </div>
+        <div class="bubble bubble--me">
+          <div class="bubble__stack">
+            <p class="bubble__text imsg-tail-in">opening <span class="accent-txt">~/atarvano</span>...</p>
+          </div>
+        </div>
+        <button class="chip chip--accent" id="jump-desktop-btn" type="button">open ~/atarvano ↓</button>
       </div>
-      <div class="contact">
-        <figure class="portrait enter" style="--d:80ms" role="img" aria-label="Atarvano's GitHub avatar, an illustrated face with dark hair and round glasses, drawn in ASCII characters">
-        <pre class="ascii" aria-hidden="true">               <span class="h">:::::::::::::::::</span>
+    </section>
+
+    <!-- ================================================================
+         SCENE 4A: 3D HINGED FOLDER BURST
+         ================================================================ -->
+    <section class="scene scene--burst" id="scene-burst" data-active="false" inert aria-label="Folder burst">
+      <div class="burst-folder" id="burst-folder" aria-hidden="true">
+        <div class="burst-folder__back"></div>
+        <div class="burst-folder__front" id="burst-flap">
+          <span class="burst-folder__name">~/atarvano</span>
+          <span class="burst-folder__meta">04 pinned · 08 tools · 1,810 commits</span>
+        </div>
+      </div>
+
+      <div class="burst-cards" id="burst-cards" aria-hidden="true">
+        <div class="bcard" data-b="0"><strong>vanompp</strong><span>Rust · vanompp.cyou</span></div>
+        <div class="bcard" data-b="1"><strong>UangKas</strong><span>PHP · Solusi Uang Kas</span></div>
+        <div class="bcard" data-b="2"><strong>BijakOsis</strong><span>Blade · Web App</span></div>
+        <div class="bcard" data-b="3"><strong>qwen-account-creator</strong><span>JavaScript · CLI</span></div>
+        <div class="bcard" data-b="4"><strong>1,810 commits</strong><span>53 weeks</span></div>
+        <div class="bcard" data-b="5"><strong>Gone, Gone, Gone</strong><span>Ditto · NewJeans</span></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SCENE 4B: AXIOM OS DESKTOP + FINDER PREVIEW + REAL 2-TRACK MUSIC
+         ================================================================ -->
+    <section class="scene scene--desktop" id="scene-desktop" data-active="false" inert aria-label="Axiom Desktop">
+      <div class="desk-wall" aria-hidden="true"></div>
+
+      <div class="desk-scroll" data-scrolls>
+        <div class="desk-grid" id="desk-grid">
+
+          <!-- LEFT/MAIN COLUMN: Interactive Finder + Shipping in public -->
+          <div class="desk-col desk-col--main">
+
+            <article class="win win--finder">
+              <div class="win__bar">
+                <div class="win__dots" aria-hidden="true">
+                  <span class="dot dot--accent"></span>
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                </div>
+                <span class="win__title">Work</span>
+                <span class="win__tag" id="finder-bar-tag">pinned · 04</span>
+              </div>
+
+              <div class="finder__body finder__body--split">
+                <aside class="finder__side">
+                  
+                  <button class="finder__side-item is-on" type="button" data-finder-tab="pinned">
+                    <span>Pinned</span>
+                    <span>04</span>
+                  </button>
+                  <button class="finder__side-item" type="button" data-finder-tab="journey">
+                    <span>Journey</span>
+                    <span>03</span>
+                  </button>
+                  <div class="finder__side-item finder__side-item--static">
+                    <span>Public repos</span>
+                    <span>40</span>
+                  </div>
+                  <div class="finder__side-item finder__side-item--static">
+                    <span>Tools</span>
+                    <span>08</span>
+                  </div>
+                  <a class="finder__side-link" href="https://github.com/Atarvano" target="_blank" rel="noopener">GitHub ↗</a>
+                </aside>
+
+                <!-- Pinned Repos List + Inline Preview Pane -->
+                <div class="finder__main" id="finder-tab-pinned">
+                  <div class="finder__list" id="finder-repo-list">
+                    <button class="frow frow--btn is-selected" type="button" data-repo="vanompp">
+                      <span class="frow__left">
+                        <span class="frow__idx">01</span>
+                        <strong>vanompp</strong>
+                        <span class="frow__live">live</span>
+                      </span>
+                      <span class="frow__icons">
+                        <img src="assets/icons/dev/rust.svg" alt="Rust" width="14" height="14" />
+                        <img src="assets/icons/dev/php.svg" alt="PHP" width="14" height="14" />
+                      </span>
+                    </button>
+
+                    <button class="frow frow--btn" type="button" data-repo="UangKas">
+                      <span class="frow__left">
+                        <span class="frow__idx">02</span>
+                        <strong>UangKas</strong>
+                      </span>
+                      <span class="frow__icons">
+                        <img src="assets/icons/dev/php.svg" alt="PHP" width="14" height="14" />
+                      </span>
+                    </button>
+
+                    <button class="frow frow--btn" type="button" data-repo="BijakOsis">
+                      <span class="frow__left">
+                        <span class="frow__idx">03</span>
+                        <strong>BijakOsis</strong>
+                      </span>
+                      <span class="frow__icons">
+                        <img src="assets/icons/dev/html5.svg" alt="Blade / HTML" width="14" height="14" />
+                      </span>
+                    </button>
+
+                    <button class="frow frow--btn" type="button" data-repo="qwen-account-creator">
+                      <span class="frow__left">
+                        <span class="frow__idx">04</span>
+                        <strong>qwen-account-creator</strong>
+                      </span>
+                      <span class="frow__icons">
+                        <img src="assets/icons/dev/javascript.svg" alt="JavaScript" width="14" height="14" />
+                        <img src="assets/icons/dev/nodejs.svg" alt="Node.js" width="14" height="14" />
+                      </span>
+                    </button>
+                  </div>
+
+                  <!-- Live Project Preview Pane -->
+                  <div class="finder__preview" id="finder-preview">
+                    <div class="preview__media" id="preview-media">
+                      <img src="assets/projects/vanompp-preview.jpg" alt="vanompp.cyou live preview" width="480" height="300" />
+                    </div>
+                    <div class="preview__meta">
+                      <div class="preview__head">
+                        <strong id="preview-name">vanompp</strong>
+                        <span class="preview__lang" id="preview-lang">Rust</span>
+                      </div>
+                      <p class="preview__desc" id="preview-desc">Lightweight Laragon/XAMPP Lite for students to run PHP, MySQL, and Apache locally in one click.</p>
+                      <div class="preview__actions" id="preview-actions">
+                        <a class="pill-btn pill-btn--accent" id="preview-live" href="https://vanompp.cyou" target="_blank" rel="noopener">Open live ↗</a>
+                        <a class="pill-btn" id="preview-gh" href="https://github.com/Atarvano/vanompp" target="_blank" rel="noopener">GitHub ↗</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Factual Journey Timeline Tab -->
+                <div class="finder__journey" id="finder-tab-journey" hidden>
+                  <div class="j-item">
+                    <span class="j-year">2023.06</span>
+                    <div>
+                      <strong>Started shipping public repos</strong>
+                      <p>Opened @Atarvano on GitHub and began building front-end &amp; student web tools in public.</p>
+                    </div>
+                  </div>
+                  <div class="j-item">
+                    <span class="j-year">2024-2025</span>
+                    <div>
+                      <strong>Built web apps &amp; local dev utilities</strong>
+                      <p>Shipped vanompp (vanompp.cyou), UangKas, BijakOsis, and qwen-account-creator across 40 public repos.</p>
+                    </div>
+                  </div>
+                  <div class="j-item">
+                    <span class="j-year">2026</span>
+                    <div>
+                      <strong>Designing Grok Bots directly · Jakarta, ID</strong>
+                      <p>1,810 GitHub contributions in the last year. Daily stack centered around Zed and open agent workflows.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Shipping in public widget -->
+            <article class="win win--ship">
+              <div class="win__bar">
+                <span class="win__title">Shipping in public</span>
+                <a class="win__link" href="https://github.com/Atarvano" target="_blank" rel="noopener">@Atarvano ↗</a>
+              </div>
+              <div class="ship__body">
+                <p class="ship__stat">
+                  <strong class="ship__n" id="ship-total">1,810</strong>
+                  <span>contributions in the last year</span>
+                </p>
+                <div class="ship__wrap">
+                  <div class="ship__grid" id="ship-grid" role="img" aria-label="1,810 GitHub contributions in the last year"></div>
+                </div>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- RIGHT COLUMN: Real 2-Track Music Player + Jakarta Location Widget -->
+          <div class="desk-col desk-col--side">
+
+            <article class="win win--music" id="music-win">
+              <div class="win__bar">
+                <span class="win__title">Now playing</span>
+                <span class="win__tag" id="music-counter">01 / 02</span>
+              </div>
+              <div class="music__body">
+                <div class="music__top">
+                  <div class="album-art" id="album-art">
+                    <img id="music-cover" src="assets/music/gone-gone-gone.jpg" alt="Gone, Gone, Gone album cover" width="60" height="60" />
+                    
+                  </div>
+                  <div class="music__info">
+                    <p class="music__title" id="music-title">Gone, Gone, Gone</p>
+                    <p class="music__sub" id="music-sub">Phillip Phillips · The Amazing Spider-Man 2</p>
+                    <div class="music__eq" id="music-eq" aria-hidden="true">
+                      <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="music__controls">
+                  <button class="music__step" id="music-prev-btn" type="button" aria-label="Previous track">&lsaquo;</button>
+                  <button class="music__play" id="music-play-btn" type="button" aria-pressed="false">Play</button>
+                  <button class="music__step" id="music-next-btn" type="button" aria-label="Next track">&rsaquo;</button>
+                  <input class="music__scrub" id="music-scrub" type="range" min="0" max="100" value="0" aria-label="Track progress" />
+                  <span class="music__time" id="music-time">00:00</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Jakarta Location & Status widget -->
+            <article class="win win--loc">
+              <div class="win__bar"><span class="win__title">Jakarta, ID</span><span class="win__tag">Local time</span></div>
+              <div class="loc__body">
+                <p class="loc__time" id="loc-clock">--:-- WIB</p>
+                <p class="loc__note">Designing Grok Bots directly and shipping in public from Jakarta.</p>
+                <div class="loc__rows">
+                  <div class="loc__row"><span>Daily editor</span><strong class="loc__editor"><img src="assets/tools/zed.png?v=13" alt="" width="14" height="14" />Zed</strong></div>
+                  <div class="loc__row"><span>Status</span><strong class="accent-txt">Shipping in public</strong></div>
+                </div>
+              </div>
+            </article>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Bottom Genie Dock: All 8 Real Official Tool Icons -->
+      <div class="dock-wrap">
+        <div class="genie-dock" id="genie-dock" aria-label="Tools I use">
+          <a class="dock-item" href="https://zed.dev" target="_blank" rel="noopener" data-tip="Zed">
+            <img src="assets/tools/zed.png?v=13" alt="Zed" width="24" height="24" />
+          </a>
+          <a class="dock-item" href="https://pen.dev" target="_blank" rel="noopener" data-tip="pen.dev">
+            <img src="assets/tools/pen.png?v=13" alt="pen.dev" width="24" height="24" />
+          </a>
+          <a class="dock-item" href="https://openbot.run" target="_blank" rel="noopener" data-tip="OpenBot">
+            <img src="assets/tools/openbot.svg?v=13" alt="OpenBot" width="24" height="24" />
+          </a>
+          <a class="dock-item" href="https://grok.com/product/bot" target="_blank" rel="noopener" data-tip="Grok Bot">
+            <img src="assets/tools/grok-bot.svg?v=13" alt="Grok Bot" width="24" height="24" />
+          </a>
+          <a class="dock-item" href="https://muse.ai" target="_blank" rel="noopener" data-tip="Muse">
+            <img src="assets/tools/muse.svg?v=13" alt="Muse" width="24" height="24" />
+          </a>
+          <a class="dock-item" href="https://herdr.dev" target="_blank" rel="noopener" data-tip="Herdr">
+            <img src="assets/tools/herdr.png?v=13" alt="Herdr" width="24" height="24" />
+          </a>
+          <a class="dock-item" href="https://opencode.ai" target="_blank" rel="noopener" data-tip="OpenCode">
+            <img src="assets/tools/opencode.svg?v=13" alt="OpenCode" width="24" height="24" />
+          </a>
+          <a class="dock-item" href="https://pi.dev" target="_blank" rel="noopener" data-tip="Pi">
+            <img src="assets/tools/pi.svg?v=13" alt="Pi" width="24" height="24" />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SCENE 5: FULL-CIRCLE CLOSING + AUTHENTIC iMESSAGE COMPOSER
+         ================================================================ -->
+    <section class="scene scene--contact" id="scene-contact" data-active="false" inert aria-label="Contact">
+      <div class="contact__bg" aria-hidden="true">
+        <img src="assets/bg/ascii-hall.jpg" alt="" loading="eager" width="1920" height="1080" />
+      </div>
+
+      <div class="contact__inner" id="contact-inner">
+        <figure class="contact__ascii-frame" aria-hidden="true">
+          <pre class="ascii-art">               <span class="h">:::::::::::::::::</span>
          <span class="h">::::::::::::::::::::::::::</span>
        <span class="h">::::::::::::::::::::::::::::::</span>
       <span class="h">:::::::::::::::::::::::::::::::::::::</span>
@@ -350,24 +644,65 @@
 <span class="k">*</span>######<span class="k">*</span>#####<span class="k">***</span><span class="e">+++</span><span class="k">*********</span><span class="e">+===</span><span class="h">:</span>
 ######<span class="k">*</span>#####<span class="k">*</span><span class="e">+++</span><span class="k">******</span><span class="e">+</span><span class="k">****</span>#<span class="k">*</span><span class="h">:</span>
 #####<span class="k">**</span>#<span class="k">****</span><span class="e">=</span><span class="h">:</span><span class="e">=+++</span><span class="k">*</span><span class="e">++</span><span class="k">*</span>#######<span class="k">*</span><span class="e">+=</span></pre>
-          <figcaption aria-hidden="true">avatar.png <span class="dim">|</span> rendered as text, 64 cols</figcaption>
+          <figcaption class="contact__ascii-cap">avatar.png | 64 cols</figcaption>
         </figure>
-        <div class="contact__body enter" style="--d:140ms">
-          <h2 class="contact__title" id="contact-title">Write to me<span class="cursor cursor--still" aria-hidden="true"></span></h2>
-          <p class="contact__email"><a href="mailto:irvanheldyfauzan96@gmail.com">irvanheldyfauzan96@gmail.com</a></p>
-          <p class="contact__alt">Until that is filled in, the fastest way to reach me is GitHub.</p>
-          <a class="btn btn--solid" href="https://github.com/Atarvano">Find me on GitHub</a>
+
+        <div class="contact__copy">
+          <h2 class="contact__title">that's all for now.<span class="contact__cursor" aria-hidden="true"></span></h2>
+
+          <div class="imsg-card imsg-card--compact" id="closing-chat">
+            <div class="imsg-header">
+              <span class="imsg-back" aria-hidden="true">&lsaquo;</span>
+              <div class="imsg-contact">
+                <img class="imsg-contact__ava" src="assets/avatar-atarvano.jpg?v=2" alt="Atarvano" width="28" height="28" />
+                <div class="imsg-contact__meta">
+                  <strong class="imsg-contact__name">Atarvano <span class="imsg-active-dot" aria-hidden="true"></span></strong>
+                  <span class="imsg-contact__sub">anything you want to talk about?</span>
+                </div>
+              </div>
+              <span class="imsg-tag">iMessage</span>
+            </div>
+
+            <div class="imsg-thread imsg-thread--compact" id="chat-log-5" data-scrolls>
+              <div class="bubble bubble--me bubble--compact">
+                <div class="bubble__stack">
+                  <p class="bubble__text imsg-tail-in">drop a note below or reach me directly.</p>
+                </div>
+              </div>
+              <p class="imsg-receipt" id="imsg-receipt-5">Delivered</p>
+            </div>
+
+            <div class="imsg-footer">
+              <form class="imsg-composer" id="closing-form">
+                <input class="imsg-input" id="closing-input" type="text" placeholder="iMessage" autocomplete="off" />
+                <button class="imsg-send" type="submit" aria-label="Send message">&uarr;</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="contact__pills">
+            <a class="pill-btn" href="https://github.com/Atarvano" target="_blank" rel="noopener">GitHub ↗</a>
+            <a class="pill-btn" href="mailto:irvanheldyfauzan96@gmail.com">Email ↗</a>
+            <button class="pill-btn" id="copy-email" type="button" data-email="irvanheldyfauzan96@gmail.com">[copy email]</button>
+            <a class="pill-btn" href="mailto:irvanheldyfauzan96@gmail.com?subject=LinkedIn%20connect&amp;body=Hey%20Atarvano%2C%20would%20love%20to%20connect%20on%20LinkedIn.">LinkedIn (ask via email)</a>
+          </div>
+
+          <div class="contact__foot">
+            <a href="https://atarvano.is-a.dev" target="_blank" rel="noopener">atarvano.is-a.dev</a>
+            <span>·</span>
+            <button class="contact__replay" id="replay-intro" type="button">[replay intro]</button>
+          </div>
         </div>
       </div>
     </section>
 
-  </main>
+  </div>
 
-  <footer class="foot reveal">
-    <p><span class="dim" aria-hidden="true">~ $ </span>exit <span class="dim">&middot;</span> &copy; 2026 Atarvano</p>
-    <a href="#top">back to top</a>
-  </footer>
+  <!-- Invisible Scroll Track (#track: 1000dvh) -->
+  <div class="track" id="track" aria-hidden="true"></div>
 
-
+  <script src="activity.js?v=26" defer></script>
+  <script src="ascii-live.js?v=26" defer></script>
+  <script src="motion.js?v=26" defer></script>
 </body>
 </html>

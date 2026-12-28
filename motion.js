@@ -1,168 +1,861 @@
-// Scroll-driven entrances via GSAP 3.15.1 + ScrollTrigger, loaded from the CDN in index.html.
-// If either script fails to load, every [reveal] section is marked is-in so the CSS hide never sticks.
+/* ==========================================================================
+   Atarvano v24 - Liquid-Smooth Engine + ~4.4s Opening + iMessage UI
+   Real 2-Track Music Player (Gone, Gone, Gone & Ditto) + Finder Preview
+   ========================================================================== */
 (function () {
-  var sections = document.querySelectorAll(".reveal");
+  "use strict";
 
-  function revealAll() {
-    sections.forEach(function (el) { el.classList.add("is-in"); });
+  var REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  var MAX_P = 9.0;
+
+  var progEl = document.getElementById("scroll-prog");
+  var introOverlay = document.getElementById("intro-overlay");
+  var introFrame = document.getElementById("intro-frame");
+  var introCaption = document.getElementById("intro-caption");
+  var lockScreen = document.getElementById("lock-screen");
+  var lockClockEl = document.getElementById("lock-clock");
+  var lockDateEl = document.getElementById("lock-date");
+  var unlockBtn = document.getElementById("unlock-btn");
+
+  var SCENES = {
+    chat: document.getElementById("scene-chat"),
+    statement: document.getElementById("scene-statement"),
+    breath: document.getElementById("scene-breath"),
+    burst: document.getElementById("scene-burst"),
+    desktop: document.getElementById("scene-desktop"),
+    contact: document.getElementById("scene-contact")
+  };
+
+  var chatInitEls = document.querySelectorAll("#chat-log-1 > .bubble, #chat-chips-1 .chip");
+  var breathBubbles = document.querySelectorAll("#breath-shell .bubble, #breath-shell .chip");
+  var sWords1 = document.querySelectorAll(".s-word");
+  var sWords2 = document.querySelectorAll(".s-word2");
+  var gatherTools = document.querySelectorAll(".g-tool");
+  var gatherFolder = document.getElementById("gather-folder");
+  var gatherCount = document.getElementById("gather-count");
+  var burstFlap = document.getElementById("burst-flap");
+  var burstFolder = document.getElementById("burst-folder");
+  var burstCards = document.querySelectorAll(".bcard");
+  var deskWidgets = [
+    document.querySelector(".win--finder"),
+    document.querySelector(".win--music"),
+    document.querySelector(".win--ship"),
+    document.querySelector(".win--loc"),
+    document.getElementById("genie-dock")
+  ];
+  var genieDock = document.getElementById("genie-dock");
+  var dockItems = document.querySelectorAll(".dock-item");
+
+  /* ---- Quintic Smootherstep & Critically-Damped Spring ---- */
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smootherstep(edge0, edge1, x) {
+    var t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  }
+  function easeOutExpo(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+  function easeInOutQuint(t) { return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2; }
+  function quadBezier(p0, p1, p2, t) {
+    var inv = 1 - t;
+    return inv * inv * p0 + 2 * inv * t * p1 + t * t * p2;
   }
 
-  if (!window.gsap || !window.ScrollTrigger) {
-    revealAll();
-    return;
+  function CriticallyDampedSpring(val, stiffness, damping, mass) {
+    this.x = val; this.v = 0; this.target = val;
+    this.k = stiffness || 52; this.d = damping || 14.5; this.m = mass || 1;
   }
-
-  var gsap = window.gsap;
-  gsap.registerPlugin(window.ScrollTrigger);
-  window.ScrollTrigger.config({ ignoreMobileResize: true });
-
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var y = reduce ? 0 : 12;
-  var dur = reduce ? 0.25 : 0.55;
-  var ease = "power3.out";
-  var start = "top 88%";
-
-  function mark(el) {
-    if (el && !el.classList.contains("is-in")) {
-      el.classList.add("is-in");
-      if (el.id === "log") playGrid();
+  CriticallyDampedSpring.prototype.step = function (dt) {
+    var sub = dt > 0.02 ? 2 : 1;
+    var h = dt / sub;
+    for (var s = 0; s < sub; s++) {
+      var acc = (-this.k * (this.x - this.target) - this.d * this.v) / this.m;
+      this.v += acc * h;
+      this.x += this.v * h;
     }
-  }
+    return this.x;
+  };
+  CriticallyDampedSpring.prototype.snap = function (val) { this.x = val; this.target = val; this.v = 0; };
 
-  function enter(targets, opts) {
-    opts = opts || {};
-    var nodes = typeof targets === "string" ? document.querySelectorAll(targets) : targets;
-    if (!nodes || (nodes.length !== undefined && !nodes.length)) return;
-    gsap.fromTo(nodes, { opacity: 0, y: opts.y != null ? opts.y : y }, {
-      opacity: 1,
-      y: 0,
-      duration: opts.duration || dur,
-      delay: opts.delay || 0,
-      stagger: opts.stagger,
-      ease: ease,
-      immediateRender: true,
-      overwrite: "auto",
-      onStart: function () { if (opts.section) mark(opts.section); },
-      scrollTrigger: {
-        trigger: opts.trigger,
-        start: opts.start || start,
-        once: true
-      }
-    });
-  }
-
-  function fade(targets, opts) {
-    opts = opts || {};
-    var nodes = typeof targets === "string" ? document.querySelectorAll(targets) : targets;
-    if (!nodes || (nodes.length !== undefined && !nodes.length)) return;
-    gsap.fromTo(nodes, { opacity: 0 }, {
-      opacity: 1,
-      duration: opts.duration || (reduce ? 0.25 : 0.7),
-      ease: ease,
-      immediateRender: true,
-      overwrite: "auto",
-      onStart: function () { if (opts.section) mark(opts.section); },
-      scrollTrigger: {
-        trigger: opts.trigger,
-        start: opts.start || start,
-        once: true
-      }
-    });
-  }
-
-  // Hero: name and chrome first, then the caption, then the prose. The bust only fades.
-  var intro = document.querySelector(".intro");
-  if (intro) {
-    enter(".intro .who, .intro .cmd, .intro .intro__name", { trigger: intro, section: intro, y: y, stagger: 0 });
-    enter(".intro__caption--roles", { trigger: intro, section: intro, delay: 0.08 });
-    enter(".intro__prose p", { trigger: intro, section: intro, delay: 0.16, stagger: { each: 0.06 } });
-    fade(".intro__art", { trigger: intro, section: intro, duration: reduce ? 0.25 : 0.8, start: "top 100%" });
-    if (!reduce) {
-      gsap.to(".intro__art", {
-        y: 24,
-        ease: "none",
-        scrollTrigger: {
-          trigger: intro,
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.4
-        }
-      });
+  /* ---- Smooth Programmatic Scroll (easeInOutQuint) ---- */
+  var scrollAnimId = null;
+  function smoothScrollToU(targetU, durationMs) {
+    if (scrollAnimId) cancelAnimationFrame(scrollAnimId);
+    var startY = window.scrollY;
+    var endY = Math.round(targetU * MAX_P * innerHeight);
+    if (REDUCED) { window.scrollTo(0, endY); return; }
+    var dur = durationMs || 1100;
+    var t0 = performance.now();
+    function step(now) {
+      var t = clamp((now - t0) / dur, 0, 1);
+      window.scrollTo(0, startY + (endY - startY) * easeInOutQuint(t));
+      if (t < 1) scrollAnimId = requestAnimationFrame(step);
+      else scrollAnimId = null;
     }
+    scrollAnimId = requestAnimationFrame(step);
   }
+  window.addEventListener("wheel", function () { if (scrollAnimId) { cancelAnimationFrame(scrollAnimId); scrollAnimId = null; } }, { passive: true });
+  window.addEventListener("touchstart", function () { if (scrollAnimId) { cancelAnimationFrame(scrollAnimId); scrollAnimId = null; } }, { passive: true });
 
-  // Work rail: header, then the four cards on a shrinking stagger.
-  var work = document.getElementById("work");
-  if (work) {
-    enter("#work .sec__row", { trigger: work, section: work });
-    enter("#work .card", { trigger: work, section: work, stagger: { each: 0.07, ease: "power1.out" } });
-  }
-
-  // Readme: header, quote plate (bust + line), stack, languages.
-  var readme = document.getElementById("readme");
-  if (readme) {
-    enter("#readme .sec__row", { trigger: readme, section: readme });
-    enter("#readme .plate", { trigger: readme, section: readme, delay: 0.08 });
-    enter("#readme .stack", { trigger: readme, section: readme, delay: 0.14 });
-    enter("#readme .langs", { trigger: readme, section: readme, delay: 0.2 });
-  }
-
-  // Shipping: header and count first; the grid staggers by week once the JSON has painted.
-  var log = document.getElementById("log");
-  var gridPlayed = false;
-  function playGrid() {
-    var weeks = document.querySelectorAll("#log .ship__week");
-    if (gridPlayed || !weeks.length) return;
-    if (log && !log.classList.contains("is-in")) return;
-    gridPlayed = true;
-    gsap.fromTo(weeks, { opacity: 0 }, {
-      opacity: 1,
-      duration: reduce ? 0.25 : 0.4,
-      ease: ease,
-      stagger: reduce ? 0 : { amount: 0.5, from: "start" },
-      overwrite: "auto"
-    });
-  }
-  if (log) {
-    enter("#log .ship__row", { trigger: log, section: log });
-    enter("#log .ship__count", { trigger: log, section: log, delay: 0.06 });
-    enter("#log .tools", { trigger: log, section: log, delay: 0.16 });
-    log.addEventListener("ship:ready", playGrid);
-    if (log.querySelectorAll(".ship__week").length) playGrid();
-  }
-
-  // Contact: the backdrop fades (and a slight parallax), then the prompt, portrait and body.
-  var contact = document.getElementById("contact");
-  if (contact) {
-    fade("#contact .contact__bg", { trigger: contact, section: contact, duration: reduce ? 0.25 : 0.7 });
-    enter("#contact .sec__row", { trigger: contact, section: contact });
-    enter("#contact .portrait", { trigger: contact, section: contact, delay: 0.08 });
-    enter("#contact .contact__body", { trigger: contact, section: contact, delay: 0.14 });
-    if (!reduce) {
-      gsap.to("#contact .contact__bg", {
-        y: 16,
-        ease: "none",
-        scrollTrigger: {
-          trigger: contact,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.5
-        }
-      });
-    }
-  }
-
-  var foot = document.querySelector(".foot");
-  if (foot) enter(foot, { trigger: foot, section: foot });
-
-  // Last resort: if a trigger never fires, do not leave the section hidden.
-  requestAnimationFrame(function () {
-    requestAnimationFrame(function () {
-      sections.forEach(function (el) {
-        if (el.classList.contains("is-in")) return;
-        var r = el.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < window.innerHeight) mark(el);
-      });
-    });
+  /* ---- Live Jakarta WIB Clocks & Receipts ---- */
+  var wibTimeFmt = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false
   });
+  var wibDateFmt = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Jakarta", weekday: "short", month: "short", day: "numeric"
+  });
+  var chatClock = document.getElementById("chat-clock");
+  var stmtWib = document.getElementById("stmt-wib");
+  var locClock = document.getElementById("loc-clock");
+  var receipt1 = document.getElementById("imsg-receipt-1");
+  var clockCountDone = false;
+
+  function getWibHM() { return wibTimeFmt.format(new Date()); }
+  function tickClocks() {
+    var hm = getWibHM();
+    var dtStr = wibDateFmt.format(new Date()) + " · Jakarta WIB";
+    if (lockDateEl) lockDateEl.textContent = dtStr;
+    if (lockClockEl && clockCountDone) lockClockEl.textContent = hm;
+    if (chatClock) chatClock.textContent = "Jakarta · " + hm + " WIB";
+    if (stmtWib) stmtWib.textContent = "Jakarta · " + hm + " WIB";
+    if (locClock) locClock.textContent = hm + " WIB";
+    if (receipt1) receipt1.textContent = "Read · " + hm + " WIB";
+  }
+  tickClocks();
+  setInterval(tickClocks, 15000);
+
+  function animateLockClockCountUp() {
+    if (!lockClockEl) return;
+    var hm = getWibHM();
+    var parts = hm.split(":");
+    var targetH = parseInt(parts[0], 10) || 21;
+    var targetM = parseInt(parts[1], 10) || 12;
+    if (REDUCED) { lockClockEl.textContent = hm; clockCountDone = true; return; }
+    clockCountDone = false;
+    var dur = 1150, t0 = performance.now();
+    function step(now) {
+      var t = clamp((now - t0) / dur, 0, 1);
+      var e = easeOutExpo(t);
+      lockClockEl.textContent = String(Math.round(targetH * e)).padStart(2, "0") + ":" + String(Math.round(targetM * e)).padStart(2, "0");
+      if (t < 1) requestAnimationFrame(step);
+      else { lockClockEl.textContent = hm; clockCountDone = true; }
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---- Unhurried ~4.4s 3-Beat Opening Sequence ---- */
+  var introTimers = [];
+  var introDone = false;
+  var INTRO_CAPS = [
+    "jakarta, id · 6.2° S",
+    "40 public repos · since june 2023",
+    "Atarvano"
+  ];
+
+  function clearIntroTimers() {
+    for (var i = 0; i < introTimers.length; i++) clearTimeout(introTimers[i]);
+    introTimers = [];
+  }
+  function setIntroCaption(text) {
+    if (!introCaption) return;
+    introCaption.classList.add("is-swap");
+    setTimeout(function () {
+      introCaption.textContent = text;
+      introCaption.classList.toggle("is-name", text === "Atarvano");
+      introCaption.classList.remove("is-swap");
+    }, 200);
+  }
+
+  function runOpeningSequence() {
+    clearIntroTimers();
+    introDone = false;
+    if (REDUCED || window.scrollY > 24) {
+      introDone = true;
+      if (introOverlay) introOverlay.classList.add("is-done");
+      if (lockScreen) lockScreen.classList.remove("is-entering");
+      clockCountDone = true;
+      tickClocks();
+      return;
+    }
+    if (introOverlay) introOverlay.classList.remove("is-done");
+    if (lockScreen) lockScreen.classList.add("is-entering");
+    if (introFrame) introFrame.setAttribute("data-step", "0");
+    if (introCaption) { introCaption.classList.remove("is-swap", "is-name"); introCaption.textContent = INTRO_CAPS[0]; }
+
+    // Beat 2 (~1.45s)
+    introTimers.push(setTimeout(function () {
+      if (introFrame) introFrame.setAttribute("data-step", "1");
+      setIntroCaption(INTRO_CAPS[1]);
+    }, 1450));
+
+    // Beat 3 (~2.90s)
+    introTimers.push(setTimeout(function () {
+      if (introFrame) introFrame.setAttribute("data-step", "2");
+      setIntroCaption(INTRO_CAPS[2]);
+    }, 2900));
+
+    // Cut smoothly to Lock Screen (~4.35s)
+    introTimers.push(setTimeout(function () {
+      introDone = true;
+      if (introOverlay) introOverlay.classList.add("is-done");
+      if (lockScreen) lockScreen.classList.remove("is-entering");
+      animateLockClockCountUp();
+    }, 4350));
+  }
+
+  if (unlockBtn) {
+    unlockBtn.addEventListener("click", function () {
+      introDone = true;
+      if (introOverlay) introOverlay.classList.add("is-done");
+      if (lockScreen) lockScreen.classList.remove("is-entering");
+      smoothScrollToU(0.125, 1100);
+    });
+  }
+
+  var replayBtn = document.getElementById("replay-intro");
+  if (replayBtn) {
+    replayBtn.addEventListener("click", function () {
+      smoothScrollToU(0, 900);
+      setTimeout(runOpeningSequence, 920);
+    });
+  }
+  runOpeningSequence();
+
+  /* ---- Theme Toggle (Corner Pill + Inline Scene 2 Toggle) ---- */
+  var cornerBtn = document.getElementById("theme-toggle");
+  var cornerLbl = document.getElementById("theme-pill-label");
+  var inlineBtn = document.getElementById("inline-theme-toggle");
+  var optDark = document.getElementById("inline-opt-dark");
+  var optLight = document.getElementById("inline-opt-light");
+
+  function syncThemeUI(theme) {
+    if (cornerLbl) cornerLbl.textContent = theme;
+    if (optDark) optDark.classList.toggle("is-on", theme === "dark");
+    if (optLight) optLight.classList.toggle("is-on", theme === "light");
+  }
+  function applyTheme(theme) {
+    var r = document.documentElement;
+    r.setAttribute("data-theme", theme);
+    r.style.colorScheme = theme;
+    try { localStorage.setItem("atarvano-v21-theme", theme); } catch (e) {}
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "light" ? "#f4f2ee" : "#0a0a0a");
+    syncThemeUI(theme);
+  }
+  syncThemeUI(document.documentElement.getAttribute("data-theme") || "dark");
+
+  function handleThemeToggle(ev) {
+    var cur = document.documentElement.getAttribute("data-theme") || "dark";
+    var next = cur === "dark" ? "light" : "dark";
+    var rect = ev.currentTarget.getBoundingClientRect();
+    var x = rect.left + rect.width / 2;
+    var y = rect.top + rect.height / 2;
+    var maxR = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    if (REDUCED) { applyTheme(next); return; }
+    if (typeof document.startViewTransition === "function") {
+      var vt = document.startViewTransition(function () { applyTheme(next); });
+      vt.ready.then(function () {
+        document.documentElement.animate(
+          { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + maxR + "px at " + x + "px " + y + "px)"] },
+          { duration: 580, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
+        );
+      }).catch(function () {});
+      return;
+    }
+    var wipe = document.createElement("div");
+    wipe.className = "theme-wipe";
+    wipe.style.setProperty("--wx", x + "px");
+    wipe.style.setProperty("--wy", y + "px");
+    wipe.style.setProperty("--wipe-bg", next === "light" ? "#f4f2ee" : "#0a0a0a");
+    document.body.appendChild(wipe);
+    requestAnimationFrame(function () {
+      wipe.classList.add("is-on");
+      setTimeout(function () {
+        applyTheme(next);
+        wipe.classList.add("is-out");
+        setTimeout(function () { wipe.remove(); }, 260);
+      }, 360);
+    });
+  }
+  if (cornerBtn) cornerBtn.addEventListener("click", handleThemeToggle);
+  if (inlineBtn) inlineBtn.addEventListener("click", handleThemeToggle);
+
+  /* ---- Authentic iMessage Interactive Chat (Scene 1 & Scene 5) ---- */
+  var chatLog1 = document.getElementById("chat-log-1");
+  var chatChips1 = document.getElementById("chat-chips-1");
+  var chatForm1 = document.getElementById("chat-form-1");
+  var chatInput1 = document.getElementById("chat-input-1");
+  var receipt5 = document.getElementById("imsg-receipt-5");
+
+  var CHAT_QA = {
+    who: {
+      q: "who are you?",
+      a: "Irvan (@Atarvano). Front end web developer in Jakarta, shipping in public since June 2023."
+    },
+    building: {
+      q: "what are you building now?",
+      a: "Designing Grok Bots directly and shipping open utilities like vanompp (vanompp.cyou). 1,810 commits in the last year."
+    },
+    zed: {
+      q: "why Zed?",
+      a: "Native Rust speed, zero bloat, stays out of my way while vibecoding alongside OpenBot, OpenCode, and Pi."
+    },
+    songs: {
+      q: "favorite songs?",
+      a: 'Gone, Gone, Gone (Phillip Phillips, Spider-Man 2) and Ditto (NewJeans). <br><button class="chat-jump-link" type="button" data-jump-music="1">open music player ↓</button>'
+    },
+    contact: {
+      q: "github / email?",
+      a: "github.com/Atarvano and irvanheldyfauzan96@gmail.com. Always down to build."
+    }
+  };
+
+  function smoothScrollLog(logEl) {
+    if (!logEl) return;
+    logEl.scrollTo({ top: logEl.scrollHeight, behavior: REDUCED ? "auto" : "smooth" });
+  }
+  function createChatRow(innerEl) {
+    var row = document.createElement("div");
+    row.className = "chat-row";
+    var clip = document.createElement("div");
+    clip.className = "chat-row__clip";
+    clip.appendChild(innerEl);
+    row.appendChild(clip);
+    return row;
+  }
+
+  function appendChatExchange(logEl, receiptEl, userText, replyHtml, compact) {
+    if (!logEl) return;
+    var vBubble = document.createElement("div");
+    vBubble.className = "bubble bubble--visitor is-pop" + (compact ? " bubble--compact" : "");
+    vBubble.innerHTML = '<p class="bubble__text imsg-tail-out"></p>';
+    vBubble.querySelector(".bubble__text").textContent = userText;
+    var vRow = createChatRow(vBubble);
+    if (receiptEl && receiptEl.parentNode === logEl) logEl.insertBefore(vRow, receiptEl);
+    else logEl.appendChild(vRow);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        vRow.classList.add("is-open");
+        smoothScrollLog(logEl);
+      });
+    });
+
+    setTimeout(function () {
+      var tBubble = document.createElement("div");
+      tBubble.className = "bubble bubble--me is-pop" + (compact ? " bubble--compact" : "");
+      tBubble.innerHTML =
+        '<div class="bubble__stack"><div class="bubble__morph">' +
+          '<div class="typing-dots" aria-label="Atarvano is typing"><i></i><i></i><i></i></div>' +
+          '<p class="bubble__text imsg-tail-in morph-reply">' + replyHtml + '</p>' +
+        '</div></div>';
+      var tRow = createChatRow(tBubble);
+      if (receiptEl && receiptEl.parentNode === logEl) logEl.insertBefore(tRow, receiptEl);
+      else logEl.appendChild(tRow);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          tRow.classList.add("is-open");
+          smoothScrollLog(logEl);
+        });
+      });
+
+      setTimeout(function () {
+        var morph = tBubble.querySelector(".bubble__morph");
+        if (morph) morph.classList.add("is-replied");
+        if (receiptEl) receiptEl.textContent = "Read · " + getWibHM() + " WIB";
+        smoothScrollLog(logEl);
+      }, REDUCED ? 40 : 560);
+    }, REDUCED ? 20 : 200);
+  }
+
+  if (chatChips1) {
+    chatChips1.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("[data-q]");
+      if (!btn) return;
+      var item = CHAT_QA[btn.getAttribute("data-q")];
+      if (!item) return;
+      btn.disabled = true;
+      btn.style.opacity = "0.42";
+      appendChatExchange(chatLog1, receipt1, item.q, item.a, false);
+    });
+  }
+
+  if (chatForm1 && chatInput1) {
+    chatForm1.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var msg = chatInput1.value.trim();
+      if (!msg) return;
+      chatInput1.value = "";
+      var mailto = "mailto:irvanheldyfauzan96@gmail.com?subject=" + encodeURIComponent("Hey Atarvano") + "&body=" + encodeURIComponent(msg);
+      appendChatExchange(chatLog1, receipt1, msg, 'nice. scroll down to see ~/atarvano, or <a href="' + mailto + '">email me directly ↗</a>.', false);
+    });
+  }
+
+  // Handle inline "open music player" button inside chat reply
+  document.addEventListener("click", function (ev) {
+    if (ev.target && ev.target.closest("[data-jump-music]")) {
+      smoothScrollToU(0.79, 1400);
+    }
+  });
+
+  var closingForm = document.getElementById("closing-form");
+  var closingInput = document.getElementById("closing-input");
+  var chatLog5 = document.getElementById("chat-log-5");
+  if (closingForm && closingInput) {
+    closingForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var msg = closingInput.value.trim();
+      if (!msg) return;
+      closingInput.value = "";
+      var mailto = "mailto:irvanheldyfauzan96@gmail.com?subject=" +
+        encodeURIComponent("Hey Atarvano") + "&body=" + encodeURIComponent(msg);
+      var reply = 'got it. <a href="' + mailto + '">open prefilled email ↗</a> to send straight to my inbox.';
+      appendChatExchange(chatLog5, receipt5, msg, reply, true);
+    });
+  }
+
+  var copyBtn = document.getElementById("copy-email");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      var email = copyBtn.getAttribute("data-email");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(function () {
+          copyBtn.textContent = "[copied]";
+          setTimeout(function () { copyBtn.textContent = "[copy email]"; }, 1600);
+        }).catch(function () {});
+      }
+    });
+  }
+
+  var jumpDeskBtn = document.getElementById("jump-desktop-btn");
+  if (jumpDeskBtn) {
+    jumpDeskBtn.addEventListener("click", function () { smoothScrollToU(0.79, 1300); });
+  }
+
+  /* ---- Interactive Finder Project Preview Pane + Journey Tab ---- */
+  var REPO_DATA = {
+    vanompp: {
+      name: "vanompp",
+      lang: "Rust",
+      desc: "Lightweight Laragon/XAMPP Lite designed for students (RPL/PPLG & university) to run PHP, MySQL, and Apache locally in one click.",
+      live: "https://vanompp.cyou",
+      gh: "https://github.com/Atarvano/vanompp",
+      img: "assets/projects/vanompp-preview.jpg"
+    },
+    UangKas: {
+      name: "UangKas",
+      lang: "PHP · 2 ★",
+      desc: "UangKas - Solusi Uang Kas Digital. Public web app for tracking class treasury and cash-flow records.",
+      live: "",
+      gh: "https://github.com/Atarvano/UangKas",
+      term: "$ git clone github.com/Atarvano/UangKas<br><code>lang:</code> PHP · <code>stars:</code> 2<br><code>desc:</code> Solusi Uang Kas Digital"
+    },
+    BijakOsis: {
+      name: "BijakOsis",
+      lang: "Blade",
+      desc: "Public Laravel Blade web application built for student council workflows on GitHub (@Atarvano/BijakOsis).",
+      live: "",
+      gh: "https://github.com/Atarvano/BijakOsis",
+      term: "$ git clone github.com/Atarvano/BijakOsis<br><code>lang:</code> Blade (Laravel)<br><code>repo:</code> github.com/Atarvano/BijakOsis"
+    },
+    "qwen-account-creator": {
+      name: "qwen-account-creator",
+      lang: "JavaScript · 1 ★",
+      desc: "Public JavaScript automation utility published on GitHub (@Atarvano/qwen-account-creator).",
+      live: "",
+      gh: "https://github.com/Atarvano/qwen-account-creator",
+      term: "$ git clone github.com/Atarvano/qwen-account-creator<br><code>lang:</code> JavaScript · <code>stars:</code> 1<br><code>type:</code> CLI / automation utility"
+    }
+  };
+
+  var finderRepoList = document.getElementById("finder-repo-list");
+  var previewMedia = document.getElementById("preview-media");
+  var previewName = document.getElementById("preview-name");
+  var previewLang = document.getElementById("preview-lang");
+  var previewDesc = document.getElementById("preview-desc");
+  var previewLive = document.getElementById("preview-live");
+  var previewGh = document.getElementById("preview-gh");
+
+  function selectRepo(key) {
+    var d = REPO_DATA[key];
+    if (!d) return;
+    var btns = document.querySelectorAll("[data-repo]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("is-selected", btns[i].getAttribute("data-repo") === key);
+    }
+    if (previewName) previewName.textContent = d.name;
+    if (previewLang) previewLang.textContent = d.lang;
+    if (previewDesc) previewDesc.textContent = d.desc;
+    if (previewGh) previewGh.href = d.gh;
+    if (previewLive) {
+      if (d.live) { previewLive.href = d.live; previewLive.hidden = false; }
+      else { previewLive.hidden = true; }
+    }
+    if (previewMedia) {
+      if (d.img) previewMedia.innerHTML = '<img src="' + d.img + '" alt="' + d.name + ' live preview" width="480" height="300" />';
+      else previewMedia.innerHTML = '<div class="preview__term">' + d.term + '</div>';
+    }
+  }
+  if (finderRepoList) {
+    finderRepoList.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("[data-repo]");
+      if (btn) selectRepo(btn.getAttribute("data-repo"));
+    });
+  }
+
+  var tabBtns = document.querySelectorAll("[data-finder-tab]");
+  var tabPinned = document.getElementById("finder-tab-pinned");
+  var tabJourney = document.getElementById("finder-tab-journey");
+  var finderBarTag = document.getElementById("finder-bar-tag");
+  for (var tbi = 0; tbi < tabBtns.length; tbi++) {
+    tabBtns[tbi].addEventListener("click", function () {
+      var which = this.getAttribute("data-finder-tab");
+      for (var k = 0; k < tabBtns.length; k++) {
+        tabBtns[k].classList.toggle("is-on", tabBtns[k] === this);
+      }
+      if (tabPinned) tabPinned.hidden = which !== "pinned";
+      if (tabJourney) tabJourney.hidden = which !== "journey";
+      if (finderBarTag) finderBarTag.textContent = which === "pinned" ? "pinned · 04" : "journey · 03";
+    });
+  }
+
+  /* ---- Real 2-Track Music Player (Gone, Gone, Gone & Ditto) ---- */
+  var TRACKS = [
+    {
+      title: "Gone, Gone, Gone",
+      sub: "Phillip Phillips · Spider-Man 2",
+      cover: "assets/music/gone-gone-gone.jpg",
+      preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a8/68/21/a86821f1-cf17-28df-f335-9e0d2884c966/mzaf_17505643041428239677.plus.aac.p.m4a"
+    },
+    {
+      title: "Ditto",
+      sub: "NewJeans · Ditto - Single",
+      cover: "assets/music/ditto.jpg",
+      preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/85/72/66/8572665a-d35f-ce5d-43c5-9ae4b69b4b46/mzaf_2317272666428796662.plus.aac.p.m4a"
+    }
+  ];
+
+  var trackIdx = 0;
+  var isPlaying = false;
+  var audioEl = new Audio();
+  audioEl.preload = "none";
+  var fallbackSec = 0;
+  var fallbackTimer = null;
+
+  var albumArt = document.getElementById("album-art");
+  var musicCover = document.getElementById("music-cover");
+  var musicTitle = document.getElementById("music-title");
+  var musicSub = document.getElementById("music-sub");
+  var musicCounter = document.getElementById("music-counter");
+  var musicEq = document.getElementById("music-eq");
+  var playBtn = document.getElementById("music-play-btn");
+  var prevBtn = document.getElementById("music-prev-btn");
+  var nextBtn = document.getElementById("music-next-btn");
+  var musicScrub = document.getElementById("music-scrub");
+  var musicTime = document.getElementById("music-time");
+
+  function fmtSec(s) {
+    var sec = Math.max(0, Math.floor(s || 0));
+    return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+  }
+
+  function loadTrack(idx, autoPlay) {
+    trackIdx = (idx + TRACKS.length) % TRACKS.length;
+    var tr = TRACKS[trackIdx];
+    fallbackSec = 0;
+    if (musicCover) { musicCover.src = tr.cover; musicCover.alt = tr.title + " album cover"; }
+    if (musicTitle) musicTitle.textContent = tr.title;
+    if (musicSub) musicSub.textContent = tr.sub;
+    if (musicCounter) musicCounter.textContent = "0" + (trackIdx + 1) + " / 0" + TRACKS.length;
+    if (musicScrub) musicScrub.value = "0";
+    if (musicTime) musicTime.textContent = "00:00";
+    audioEl.src = tr.preview;
+    if (autoPlay) setMusicPlaying(true);
+  }
+
+  function setMusicPlaying(on) {
+    isPlaying = on;
+    if (playBtn) { playBtn.setAttribute("aria-pressed", on ? "true" : "false"); playBtn.textContent = on ? "Pause" : "Play"; }
+    if (albumArt) albumArt.classList.toggle("is-playing", on);
+    if (musicEq) musicEq.classList.toggle("is-playing", on);
+
+    if (fallbackTimer) { clearInterval(fallbackTimer); fallbackTimer = null; }
+    if (on) {
+      if (!audioEl.src) audioEl.src = TRACKS[trackIdx].preview;
+      var p = audioEl.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function () {
+          // Graceful visual fallback if browser blocks autoplay/audio
+          fallbackTimer = setInterval(function () {
+            fallbackSec = (fallbackSec + 1) % 30;
+            if (musicScrub) musicScrub.value = String(Math.round((fallbackSec / 30) * 100));
+            if (musicTime) musicTime.textContent = fmtSec(fallbackSec);
+          }, 1000);
+        });
+      }
+    } else {
+      try { audioEl.pause(); } catch (e) {}
+    }
+  }
+
+  audioEl.addEventListener("timeupdate", function () {
+    if (!audioEl.duration || isNaN(audioEl.duration)) return;
+    if (musicScrub) musicScrub.value = String(Math.round((audioEl.currentTime / audioEl.duration) * 100));
+    if (musicTime) musicTime.textContent = fmtSec(audioEl.currentTime);
+  });
+  audioEl.addEventListener("ended", function () { loadTrack(trackIdx + 1, true); });
+
+  if (playBtn) playBtn.addEventListener("click", function () { setMusicPlaying(!isPlaying); });
+  if (prevBtn) prevBtn.addEventListener("click", function () { loadTrack(trackIdx - 1, isPlaying); });
+  if (nextBtn) nextBtn.addEventListener("click", function () { loadTrack(trackIdx + 1, isPlaying); });
+  if (musicScrub) {
+    musicScrub.addEventListener("input", function () {
+      var pct = parseInt(musicScrub.value, 10) / 100;
+      if (audioEl.duration && !isNaN(audioEl.duration)) {
+        audioEl.currentTime = pct * audioEl.duration;
+      } else {
+        fallbackSec = Math.round(pct * 30);
+        if (musicTime) musicTime.textContent = fmtSec(fallbackSec);
+      }
+    });
+  }
+
+  /* ---- Cosine-Curve Genie Dock Magnification ---- */
+  if (FINE && !REDUCED && genieDock && dockItems.length) {
+    genieDock.addEventListener("pointermove", function (ev) {
+      var radius = 122;
+      for (var i = 0; i < dockItems.length; i++) {
+        var r = dockItems[i].getBoundingClientRect();
+        var dist = Math.abs(ev.clientX - (r.left + r.width / 2));
+        if (dist < radius) {
+          var k = Math.cos((dist / radius) * (Math.PI / 2));
+          dockItems[i].style.transform = "translate3d(0," + (-k * 10).toFixed(1) + "px,0) scale(" + (1 + k * 0.28).toFixed(3) + ")";
+        } else {
+          dockItems[i].style.transform = "";
+        }
+      }
+    });
+    genieDock.addEventListener("pointerleave", function () {
+      for (var i = 0; i < dockItems.length; i++) dockItems[i].style.transform = "";
+    });
+  }
+
+  var BURST_VECS = [
+    { x: -310, y: -170, r: -10 },
+    { x:  300, y: -160, r:   9 },
+    { x: -360, y:   42, r:  -7 },
+    { x:  350, y:   52, r:   8 },
+    { x: -230, y:  200, r:  -5 },
+    { x:  240, y:  190, r:   6 }
+  ];
+
+  /* ---- Continuous Depth Helper (Zero Abrupt Visibility / Pointer Flips) ---- */
+  function applySceneContinuous(el, inT, outT) {
+    if (!el) return 0;
+    var vis = inT * (1 - outT);
+    el.style.opacity = vis.toFixed(4);
+    el.style.visibility = vis > 0.005 ? "visible" : "hidden";
+    var interactive = vis > 0.35;
+    el.style.pointerEvents = interactive ? "auto" : "none";
+    el.inert = !interactive;
+    el.setAttribute("data-active", interactive ? "true" : "false");
+
+    if (vis > 0.005 && !REDUCED) {
+      var ty = lerp(26, 0, inT) - outT * 22;
+      var sc = lerp(0.965, 1, inT) * lerp(1, 0.955, outT);
+      var bl = lerp(5, 0, inT) + outT * 6;
+      el.style.transform = "translate3d(0," + ty.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + ")";
+      el.style.filter = bl > 0.12 ? "blur(" + bl.toFixed(2) + "px)" : "none";
+    } else if (vis > 0.005) {
+      el.style.transform = "none";
+      el.style.filter = "none";
+    }
+    return vis;
+  }
+
+  /* ---- 60fps Critically-Damped Liquid Scroll Loop ---- */
+  var cameraSpring = new CriticallyDampedSpring(0, 52, 14.5, 1);
+  var folderBreath = new CriticallyDampedSpring(1, 90, 19, 1);
+  var lastGathered = 0;
+  var lastTime = performance.now();
+
+  function tick(now) {
+    var dt = Math.min(0.04, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+
+    var rawP = clamp(window.scrollY / Math.max(1, innerHeight), 0, MAX_P);
+    if (rawP > 0.01 && !introDone) {
+      introDone = true;
+      if (introOverlay) introOverlay.classList.add("is-done");
+      if (lockScreen) lockScreen.classList.remove("is-entering");
+    }
+
+    if (REDUCED) cameraSpring.snap(rawP);
+    else { cameraSpring.target = rawP; cameraSpring.step(dt); }
+
+    var u = clamp(cameraSpring.x / MAX_P, 0, 1);
+    if (progEl) progEl.style.transform = "scaleX(" + u.toFixed(4) + ")";
+
+    // 0. Lock Screen: 100% Continuous Scroll-Driven Glide
+    if (lockScreen && introDone) {
+      var lOut = smootherstep(0.00, 0.105, u);
+      var lVis = 1 - lOut;
+      lockScreen.style.opacity = lVis.toFixed(4);
+      lockScreen.style.visibility = lVis > 0.005 ? "visible" : "hidden";
+      lockScreen.style.pointerEvents = lVis > 0.35 ? "auto" : "none";
+      if (!REDUCED) {
+        lockScreen.style.transform = "translate3d(0," + (-lOut * 100).toFixed(2) + "%,0) scale(" + lerp(1, 0.94, lOut).toFixed(4) + ")";
+        lockScreen.style.filter = lOut > 0.02 ? "blur(" + (lOut * 6).toFixed(2) + "px)" : "none";
+      }
+    }
+
+    // 1. Scene 1: iMessage Intro
+    var cIn = smootherstep(0.02, 0.115, u);
+    var cOut = smootherstep(0.16, 0.25, u);
+    var cVis = applySceneContinuous(SCENES.chat, cIn, cOut);
+    if (cVis > 0.005 && !REDUCED) {
+      for (var ci = 0; ci < chatInitEls.length; ci++) {
+        var ct = smootherstep(0.03 + ci * 0.010, 0.10 + ci * 0.010, u);
+        chatInitEls[ci].style.opacity = ct.toFixed(4);
+        chatInitEls[ci].style.transform = "translate3d(0," + lerp(12, 0, ct).toFixed(2) + "px,0)";
+      }
+    }
+
+    // 2. Scene 2: Word-by-Word Statement + Bezier Tool Arcs
+    var sIn = smootherstep(0.18, 0.28, u);
+    var sOut = smootherstep(0.48, 0.57, u);
+    var sVis = applySceneContinuous(SCENES.statement, sIn, sOut);
+    if (sVis > 0.005) {
+      for (var i = 0; i < sWords1.length; i++) {
+        var wT = REDUCED ? 1 : smootherstep(0.20 + i * 0.014, 0.275 + i * 0.014, u);
+        sWords1[i].style.opacity = lerp(0.16, 1, wT).toFixed(4);
+        sWords1[i].style.transform = "translate3d(0," + lerp(8, 0, wT).toFixed(2) + "px,0)";
+      }
+      for (var j = 0; j < sWords2.length; j++) {
+        var w2T = REDUCED ? 1 : smootherstep(0.30 + j * 0.008, 0.37 + j * 0.008, u);
+        sWords2[j].style.opacity = lerp(0.16, 1, w2T).toFixed(4);
+        sWords2[j].style.transform = "translate3d(0," + lerp(6, 0, w2T).toFixed(2) + "px,0)";
+      }
+
+      var targetX = 0, targetY = 0;
+      if (gatherFolder) {
+        var fr = gatherFolder.getBoundingClientRect();
+        targetX = (fr.left + fr.width / 2) - innerWidth / 2;
+        targetY = (fr.top + fr.height / 2) - innerHeight / 2;
+      }
+      var spreadX = innerWidth < 760 ? clamp((innerWidth - 96) / 760, 0.34, 0.48) : clamp(innerWidth / 1280, 0.72, 1.06);
+      var spreadY = innerWidth < 760 ? 0.76 : 1.0;
+      var gathered = 0;
+
+      for (var ti = 0; ti < gatherTools.length; ti++) {
+        var el = gatherTools[ti];
+        var ox = parseFloat(el.getAttribute("data-ox") || "0") * spreadX;
+        var oy = parseFloat(el.getAttribute("data-oy") || "0") * spreadY;
+        var rot = parseFloat(el.getAttribute("data-rot") || "0");
+
+        var enterT = REDUCED ? 1 : smootherstep(0.27 + ti * 0.011, 0.345 + ti * 0.011, u);
+        var gathT = REDUCED ? 0 : smootherstep(0.38 + ti * 0.010, 0.475 + ti * 0.010, u);
+        if (gathT >= 0.86) gathered++;
+
+        var ctrlX = (ox + targetX) * 0.5 + (ti % 2 === 0 ? -44 : 44);
+        var ctrlY = (oy + targetY) * 0.5 + (oy < 0 ? -52 : 52);
+        var curX = quadBezier(ox, ctrlX, targetX, gathT);
+        var curY = quadBezier(oy, ctrlY, targetY, gathT);
+        var curRot = lerp(rot, 0, gathT);
+        var curScale = lerp(0.84, 1, enterT) * lerp(1, 0.46, gathT);
+        var curOp = enterT * (1 - smootherstep(0.74, 1.0, gathT));
+
+        el.style.opacity = curOp.toFixed(4);
+        el.style.transform =
+          "translate(-50%,-50%) translate3d(" + curX.toFixed(2) + "px," + curY.toFixed(2) + "px,0) rotate(" + curRot.toFixed(2) + "deg) scale(" + curScale.toFixed(4) + ")";
+      }
+
+      if (gatherCount) gatherCount.textContent = gathered + "/8";
+      if (gatherFolder) {
+        gatherFolder.classList.toggle("is-receiving", gathered > 0);
+        if (gathered !== lastGathered) {
+          folderBreath.v += (gathered > lastGathered ? 0.55 : -0.35);
+          lastGathered = gathered;
+        }
+        gatherFolder.style.transform = "scale(" + clamp(folderBreath.step(dt), 0.98, 1.045).toFixed(4) + ")";
+      }
+    }
+
+    // 3. Scene 3: Quiet Breath Beat
+    var bIn = smootherstep(0.50, 0.585, u);
+    var bOut = smootherstep(0.585, 0.665, u);
+    var bVis = applySceneContinuous(SCENES.breath, bIn, bOut);
+    if (bVis > 0.005 && !REDUCED) {
+      for (var bi0 = 0; bi0 < breathBubbles.length; bi0++) {
+        var bt = smootherstep(0.505 + bi0 * 0.020, 0.575 + bi0 * 0.020, u);
+        breathBubbles[bi0].style.opacity = bt.toFixed(4);
+        breathBubbles[bi0].style.transform = "translate3d(0," + lerp(16, 0, bt).toFixed(2) + "px,0) scale(" + lerp(0.94, 1, bt).toFixed(4) + ")";
+      }
+    }
+
+    // 4A. Scene 4A: 3D Folder Burst
+    var fIn = smootherstep(0.59, 0.665, u);
+    var fOpen = smootherstep(0.615, 0.72, u);
+    var fOut = smootherstep(0.68, 0.765, u);
+    var fVis = applySceneContinuous(SCENES.burst, fIn, fOut);
+    if (fVis > 0.005) {
+      if (burstFolder) burstFolder.style.transform = "scale(" + (lerp(0.86, 1, fIn) * lerp(1, 1.28, fOut)).toFixed(4) + ")";
+      if (burstFlap) burstFlap.style.transform = "rotateX(" + (-fOpen * 58).toFixed(2) + "deg)";
+      var bSpread = innerWidth < 760 ? 0.5 : 1.0;
+      for (var bi = 0; bi < burstCards.length; bi++) {
+        var bv = BURST_VECS[bi] || BURST_VECS[0];
+        var loc = smootherstep(0.62 + bi * 0.008, 0.73 + bi * 0.008, u);
+        var op = smootherstep(0.0, 0.25, loc) * (1 - smootherstep(0.68, 1.0, loc));
+        burstCards[bi].style.opacity = (op * fVis).toFixed(4);
+        burstCards[bi].style.transform =
+          "translate(-50%,-50%) translate3d(" + (bv.x * bSpread * loc).toFixed(2) + "px," +
+          (bv.y * bSpread * loc).toFixed(2) + "px," +
+          lerp(-240, 520, loc).toFixed(2) + "px) rotate(" + (bv.r * loc).toFixed(2) + "deg)";
+      }
+    }
+
+    // 4B. Scene 4B: Axiom OS Desktop + Continuous Staggered Widgets
+    var dIn = smootherstep(0.67, 0.775, u);
+    var dOut = smootherstep(0.835, 0.925, u);
+    var dVis = applySceneContinuous(SCENES.desktop, dIn, dOut);
+    if (dVis > 0.005 && !REDUCED) {
+      for (var wi = 0; wi < deskWidgets.length; wi++) {
+        var wEl = deskWidgets[wi];
+        if (!wEl) continue;
+        var wt = smootherstep(0.675 + wi * 0.016, 0.755 + wi * 0.016, u);
+        wEl.style.opacity = wt.toFixed(4);
+        wEl.style.transform = "translate3d(0," + lerp(24, 0, wt).toFixed(2) + "px,0) scale(" + lerp(0.96, 1, wt).toFixed(4) + ")";
+        var wbl = lerp(4, 0, wt);
+        wEl.style.filter = wbl > 0.12 ? "blur(" + wbl.toFixed(2) + "px)" : "none";
+      }
+    }
+
+    // 5. Scene 5: Full-Circle Closing
+    var ctIn = smootherstep(0.855, 0.955, u);
+    applySceneContinuous(SCENES.contact, ctIn, 0);
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /* ---- Desktop-only Lenis ---- */
+  if (FINE && !REDUCED) {
+    import("https://cdn.jsdelivr.net/npm/lenis@1.3.11/+esm")
+      .then(function (mod) {
+        var Lenis = mod.default || mod.Lenis;
+        if (!Lenis) return;
+        var lenis = new Lenis({
+          lerp: 0.08,
+          smoothWheel: true,
+          prevent: function (node) {
+            var sc = node && node.closest ? node.closest("[data-scrolls]") : null;
+            return !!(sc && sc.scrollHeight > sc.clientHeight + 2);
+          }
+        });
+        function rafLenis(time) { lenis.raf(time); requestAnimationFrame(rafLenis); }
+        requestAnimationFrame(rafLenis);
+      })
+      .catch(function () {});
+  }
 })();
