@@ -4,9 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Atarvano</title>
-  <meta name="description" content="Atarvano. Professional Larper | Professional Vibecoder. Shipping in public from Jakarta." />
+  <meta name="description" content="Atarvano. Professional Larper | Professional Vibecoder. Shipping in public from Batam." />
   <meta name="theme-color" content="#0a0a0a" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230a0a0a'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='%23da5c2c'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=29" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png?v=29" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=29" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -22,17 +24,22 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
 </head>
 <body>
   <!-- 2px scroll-progress hairline (zero top navbar) -->
   <div class="scroll-prog" id="scroll-prog" aria-hidden="true"></div>
 
   <!-- Minimal corner dark/light mode toggle pill -->
+  <div class="corner-pills">
+  <button class="theme-pill sfx-pill" id="sfx-toggle" type="button" aria-pressed="true" aria-label="Sound effects on. Mute">
+        <span class="theme-pill__label" id="sfx-pill-label">sfx</span>
+  </button>
   <button class="theme-pill" id="theme-toggle" type="button" aria-label="Toggle dark and light theme">
     <span class="theme-pill__dot" aria-hidden="true"></span>
     <span class="theme-pill__label" id="theme-pill-label">dark</span>
   </button>
+  </div>
 
   <!-- ====================================================================
        OPENING BEAT 0a (0s - 4.4s): UNHURRIED 3-BEAT RACK-FOCUS MORPH
@@ -55,7 +62,7 @@
         <img decoding="async" src="assets/avatar-atarvano.jpg?v=2" alt="" width="140" height="140" />
       </div>
     </div>
-    <p class="intro-caption" id="intro-caption">jakarta, id · 6.2° S</p>
+    <p class="intro-caption" id="intro-caption">batam, id · 1.1° N</p>
   </div>
 
   <!-- ====================================================================
@@ -68,7 +75,7 @@
     </div>
 
     <div class="lock-screen__top">
-      <p class="lock-screen__date" id="lock-date">Mon, Dec 28 · Jakarta WIB</p>
+      <p class="lock-screen__date" id="lock-date">Mon, Dec 28 · Batam WIB</p>
       <div class="lock-screen__clock" id="lock-clock" aria-live="off">00:00</div>
       <p class="lock-screen__sub">atarvano.is-a.dev</p>
     </div>
@@ -100,7 +107,7 @@
          HOME HERO: editorial headline, inline tiles, floating die-cut stickers
          ================================================================ -->
     <section class="scene scene--home" id="scene-home" data-active="false" inert aria-label="Home">
-      <div class="home-stickers" id="home-stickers" aria-hidden="true">
+      <div class="home-stickers" id="home-stickers">
         <div class="sticker sticker--bot-cat" data-px="-1" data-py="-1" data-rot="-9"><div class="sticker__float"><img src="assets/stickers/botijo-cat.svg" alt="" width="160" height="160" decoding="async" /></div></div>
         <div class="sticker sticker--bot-ghost" data-px="1" data-py="1" data-rot="8"><div class="sticker__float"><img src="assets/stickers/botijo-ghost.svg" alt="" width="160" height="160" decoding="async" /></div></div>
         <div class="sticker sticker--phones" data-px="-1" data-py="0" data-rot="11"><div class="sticker__float"><img src="assets/stickers/headphones.svg" alt="" width="160" height="160" decoding="async" /></div></div>
@@ -112,9 +119,9 @@
 
       <div class="home__inner">
         <h1 class="home__title">
-          <span class="home__line">Hi, I&rsquo;m <span class="home__tile home__tile--avatar"><img src="assets/avatar-atarvano.jpg?v=2" alt="" width="96" height="96" decoding="async" /></span> Atarvano.</span>
-          <span class="home__line">I build <span class="home__tile home__tile--dark"><img src="assets/icons/jelly/terminal.svg" alt="" width="48" height="48" decoding="async" /></span> bots</span>
-          <span class="home__line">and <span class="home__tile home__tile--orange"><img src="assets/icons/jelly/code.svg" alt="" width="48" height="48" decoding="async" /></span> websites.<button class="home__hi" id="home-say-hi" type="button"><span class="home__hi-dot" aria-hidden="true"></span>Say hi anytime</button></span>
+          <span class="home__line">Hi, I&rsquo;m <span class="home__tile home__tile--avatar" role="button" tabindex="0" aria-label="Atarvano avatar"><img src="assets/avatar-atarvano.jpg?v=2" alt="" width="96" height="96" decoding="async" /></span> Atarvano.</span>
+          <span class="home__line">I <span class="verb" id="hero-verb-box"><span class="verb__word" id="hero-verb" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Editable verb. Type a word, or press Enter to try the next one." tabindex="0">build</span><span class="verb__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button class="verb__cycle" id="hero-verb-cycle" type="button" tabindex="-1" aria-label="Next verb">next</button></span> <span class="home__tile home__tile--dark" role="button" tabindex="0" aria-label="Terminal tile"><img src="assets/icons/jelly/terminal.svg" alt="" width="48" height="48" decoding="async" /></span> bots</span>
+          <span class="home__line">and <span class="home__tile home__tile--orange" role="button" tabindex="0" aria-label="Code tile"><img src="assets/icons/jelly/code.svg" alt="" width="48" height="48" decoding="async" /></span> websites.<button class="home__hi" id="home-say-hi" type="button"><span class="home__hi-dot" aria-hidden="true"></span>Say hi anytime</button></span>
         </h1>
         <div class="home__foot">
           <button class="home__cta" id="home-see-work" type="button">See my work <span aria-hidden="true">&rarr;</span></button>
@@ -224,14 +231,14 @@
             <img decoding="async" class="imsg-contact__ava" src="assets/avatar-atarvano.jpg?v=2" alt="Atarvano" width="32" height="32" />
             <div class="imsg-contact__meta">
               <strong class="imsg-contact__name">Atarvano <span class="imsg-active-dot" aria-hidden="true"></span></strong>
-              <span class="imsg-contact__sub" id="chat-clock">Jakarta · --:-- WIB</span>
+              <span class="imsg-contact__sub" id="chat-clock">Batam · --:-- WIB</span>
             </div>
           </div>
           <span class="imsg-tag">iMessage</span>
         </div>
 
         <div class="imsg-thread" id="chat-log-1" data-scrolls>
-          <p class="imsg-stamp" id="imsg-stamp-1">Today · Jakarta WIB</p>
+          <p class="imsg-stamp" id="imsg-stamp-1">Today · Batam WIB</p>
           <div class="bubble bubble--visitor">
             <p class="bubble__text imsg-tail-out">sure, who's this?</p>
           </div>
@@ -318,9 +325,17 @@
         <p class="statement__build">
           <span class="s-word2">Based</span>
           <span class="s-word2">in</span>
-          <span class="inline-badge" id="stmt-jakarta">
-            <span class="inline-badge__dot" aria-hidden="true"></span>
-            <span id="stmt-wib">Jakarta · --:-- WIB</span>
+          <span class="wx-anchor">
+            <button class="inline-badge wx-pill" id="stmt-wx" type="button" aria-expanded="false" aria-controls="wx-pop">
+              <span class="wx-pill__cond" id="stmt-wx-cond" aria-hidden="true"></span>
+              <span id="stmt-wib">Batam · --:-- WIB</span>
+            </button>
+            <span class="wx-pop" id="wx-pop" role="status" hidden>
+              <span class="wx-pop__head"><strong>Batam, Indonesia</strong><span id="wx-pop-time">--:-- WIB</span></span>
+              <span class="wx-pop__cond" id="wx-pop-cond">Loading live weather</span>
+              <span class="wx-pop__grid"><span>Humidity <strong id="wx-pop-hum">--</strong></span><span>Wind <strong id="wx-pop-wind">--</strong></span></span>
+              <span class="wx-pop__src" id="wx-pop-src">Open-Meteo</span>
+            </span>
           </span>
           <span class="s-word2">I</span>
           <span class="s-word2">build</span>
@@ -333,11 +348,10 @@
           <span class="s-word2">and</span>
           <span class="s-word2">make</span>
           <span class="s-word2">things</span>
-          <button class="inline-theme" id="inline-theme-toggle" type="button" aria-label="Switch dark and light mode">
-            <span class="inline-theme__opt" id="inline-opt-dark">dark</span>
-            <span class="inline-theme__sep">/</span>
-            <span class="inline-theme__opt" id="inline-opt-light">light</span>
+          <button class="ios-switch" id="inline-theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Light mode">
+            <span class="ios-switch__thumb" aria-hidden="true"></span>
           </button>
+          <span class="s-word2">easy</span>
           <span class="s-word2">to</span>
           <span class="s-word2">use.</span>
         </p>
@@ -389,9 +403,9 @@
     <section class="scene scene--desktop" id="scene-desktop" data-active="false" data-mtab="work" inert aria-label="Axiom Desktop">
       <div class="desk-wall" aria-hidden="true"></div>
 
-      <!-- Mobile-only iOS-style switcher (<=768px): Work | Music | Activity + Jakarta pill -->
+      <!-- Mobile-only iOS-style switcher (<=768px): Work | Music | Activity + Batam pill -->
       <div class="m-desk-bar" id="m-desk-bar">
-        <p class="m-loc-pill"><span class="m-loc-pill__dot" aria-hidden="true"></span>Jakarta, ID<span class="m-loc-pill__sep" aria-hidden="true">&middot;</span><span id="m-loc-clock">--:-- WIB</span></p>
+        <p class="m-loc-pill"><span class="m-loc-pill__dot" aria-hidden="true"></span>Batam<span class="m-loc-pill__wx" id="m-loc-wx"></span><span class="m-loc-pill__sep" aria-hidden="true">&middot;</span><span id="m-loc-clock">--:--</span></p>
         <div class="m-seg" role="tablist" aria-label="Desktop sections">
           <span class="m-seg__thumb" id="m-seg-thumb" aria-hidden="true"></span>
           <button class="m-seg__btn is-on" type="button" role="tab" id="m-tab-work" data-mtab="work" aria-selected="true" aria-controls="desk-grid">Work</button>
@@ -414,6 +428,10 @@
                   <span class="dot"></span>
                 </div>
                 <span class="win__title">Work</span>
+                <label class="finder-search" for="finder-search">
+                  <img decoding="async" src="assets/icons/jelly/search.svg" alt="" width="12" height="12" />
+                  <input id="finder-search" type="search" placeholder="Search pinned" autocomplete="off" spellcheck="false" aria-label="Search pinned repos" />
+                </label>
                 <span class="win__tag" id="finder-bar-tag">pinned · 04</span>
               </div>
 
@@ -442,6 +460,7 @@
                 <!-- Pinned Repos List + Inline Preview Pane -->
                 <div class="finder__main" id="finder-tab-pinned">
                   <div class="finder__list" id="finder-repo-list">
+                    <p class="finder__empty" id="finder-empty" hidden>No pinned repo matches.</p>
                     <button class="frow frow--btn is-selected" type="button" data-repo="vanompp">
                       <span class="frow__left">
                         <span class="frow__idx">01</span>
@@ -500,6 +519,7 @@
                       <div class="preview__actions" id="preview-actions">
                         <a class="pill-btn pill-btn--accent" id="preview-live" href="https://vanompp.cyou" target="_blank" rel="noopener">Open live ↗</a>
                         <a class="pill-btn" id="preview-gh" href="https://github.com/Atarvano/vanompp" target="_blank" rel="noopener">GitHub ↗</a>
+                        <button class="pill-btn preview__inspect" id="preview-inspect" type="button">Inspect</button>
                       </div>
                     </div>
                   </div>
@@ -524,7 +544,7 @@
                   <div class="j-item">
                     <span class="j-year">2026</span>
                     <div>
-                      <strong>Building tools &amp; shipping in public · Jakarta, ID</strong>
+                      <strong>Building tools &amp; shipping in public · Batam, ID</strong>
                       <p>1,810 GitHub contributions in the last year. Daily stack centered around Zed and open agent workflows.</p>
                     </div>
                   </div>
@@ -551,23 +571,28 @@
 
           </div>
 
-          <!-- RIGHT COLUMN: Real 2-Track Music Player + Jakarta Location Widget -->
+          <!-- RIGHT COLUMN: Real 2-Track Music Player + Batam Location Widget -->
           <div class="desk-col desk-col--side">
 
             <article class="win win--music" id="music-win">
               <div class="win__bar">
                 <span class="win__title">Now playing</span>
-                <span class="win__tag" id="music-counter">01 / 02</span>
+                <span class="music__dots" id="music-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i></span>
+                <span class="win__tag" id="music-counter">01 / 05</span>
               </div>
               <div class="music__body">
                 <div class="music__top">
-                  <div class="album-art" id="album-art">
-                    <img decoding="async" id="music-cover" src="assets/music/gone-gone-gone.jpg" alt="Gone, Gone, Gone album cover" width="60" height="60" />
-                    
+                  <div class="vinyl" id="vinyl" role="button" tabindex="0" aria-label="Swap track. Drag or click the disc." title="Drag or click to swap track">
+                    <div class="vinyl__slide" id="vinyl-slide">
+                      <div class="album-art vinyl__disc" id="album-art">
+                        <img decoding="async" id="music-cover" src="assets/music/ditto.jpg" alt="Ditto album cover" width="60" height="60" />
+                        <span class="vinyl__hub" aria-hidden="true"></span>
+                      </div>
+                    </div>
                   </div>
                   <div class="music__info">
-                    <p class="music__title" id="music-title">Gone, Gone, Gone</p>
-                    <p class="music__sub" id="music-sub">Phillip Phillips · The Amazing Spider-Man 2</p>
+                    <p class="music__title" id="music-title">Ditto</p>
+                    <p class="music__sub" id="music-sub">NewJeans · Ditto - Single</p>
                     <div class="music__eq" id="music-eq" aria-hidden="true">
                       <span></span><span></span><span></span><span></span><span></span>
                     </div>
@@ -584,12 +609,16 @@
               </div>
             </article>
 
-            <!-- Jakarta Location & Status widget -->
+            <!-- Batam Location & Weather widget -->
             <article class="win win--loc">
-              <div class="win__bar"><span class="win__title">Jakarta, ID</span><span class="win__tag">Local time</span></div>
+              <div class="win__bar"><span class="win__title">Batam, ID</span><span class="win__tag" id="loc-wx-tag">Weather</span></div>
               <div class="loc__body">
                 <p class="loc__time" id="loc-clock">--:-- WIB</p>
-                <p class="loc__note">Building tools and shipping in public from Jakarta.</p>
+                <div class="loc__wx" id="loc-wx">
+                  <p class="loc__wx-main"><span class="loc__wx-temp" id="loc-wx-temp">--°</span><span class="loc__wx-cond" id="loc-wx-cond">Batam · WIB</span></p>
+                  <div class="loc__wx-stats"><span>Humidity <strong id="loc-wx-hum">--</strong></span><span>Wind <strong id="loc-wx-wind">--</strong></span></div>
+                </div>
+                <p class="loc__note">Building tools and shipping in public from Batam.</p>
                 <div class="loc__rows">
                   <div class="loc__row"><span>Daily editor</span><strong class="loc__editor"><img decoding="async" src="assets/tools/zed.png?v=13" alt="" width="14" height="14" />Zed</strong></div>
                   <div class="loc__row"><span>Status</span><strong class="accent-txt">Shipping in public</strong></div>
@@ -605,6 +634,11 @@
       <!-- Bottom Genie Dock: All 7 Real Official Tool Icons -->
       <div class="dock-wrap">
         <div class="genie-dock" id="genie-dock" aria-label="Tools I use">
+          <button class="dock-item dock-item--app dock-app--term" id="dock-terminal" type="button" data-tip="Terminal" aria-label="Open Terminal" aria-controls="term-win"><img decoding="async" src="assets/icons/jelly/terminal.svg" alt="" width="24" height="24" />
+          </button>
+          <button class="dock-item dock-item--app dock-app--notes" id="dock-notes" type="button" data-tip="Notes" aria-label="Open Notes" aria-controls="notes-drawer"><img decoding="async" src="assets/icons/jelly/bookmark.svg" alt="" width="24" height="24" />
+          </button>
+          <span class="dock-sep" aria-hidden="true"></span>
           <a class="dock-item" href="https://zed.dev" target="_blank" rel="noopener" data-tip="Zed">
             <img decoding="async" src="assets/tools/zed.png?v=13" alt="Zed" width="24" height="24" />
           </a>
@@ -728,11 +762,69 @@
 
   </div>
 
+  <!-- Dock apps: mini Terminal window + Notes drawer -->
+  <div class="term-win" id="term-win" role="dialog" aria-label="Terminal" hidden>
+    <div class="term-win__bar" id="term-bar">
+      <div class="term-win__dots">
+        <button class="dot dot--close" id="term-close" type="button" aria-label="Close Terminal"></button>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <span class="term-win__title">atarvano@batam: ~</span>
+    </div>
+    <div class="term-win__out" id="term-out" data-scrolls aria-live="polite"></div>
+    <form class="term-win__line" id="term-form" autocomplete="off">
+      <label for="term-input"><span class="term-win__prompt">~/atarvano</span> $</label>
+      <input id="term-input" type="text" spellcheck="false" autocapitalize="off" aria-label="Terminal command" />
+    </form>
+  </div>
+
+  <aside class="notes" id="notes-drawer" role="dialog" aria-label="Notes" hidden>
+    <div class="notes__bar">
+      <span class="notes__title">Notes</span>
+      <button class="notes__close" id="notes-close" type="button" aria-label="Close Notes">&times;</button>
+    </div>
+    <div class="notes__sheet">
+      <p class="notes__date" id="notes-date">Batam</p>
+      <textarea class="notes__text" id="notes-text" rows="6" spellcheck="false" aria-label="Quick note">Say hi anytime.
+Leave a note here, it stays in this browser.</textarea>
+    </div>
+    <div class="notes__foot">
+      <button class="notes__hi" id="notes-say-hi" type="button">Say hi in chat</button>
+      <a class="notes__mail" href="mailto:irvanheldyfauzan96@gmail.com">Email ↗</a>
+    </div>
+  </aside>
+
+  <!-- Project modal: preview, stack, links + iMessage-style Q&A -->
+  <div class="pm" id="project-modal" hidden>
+    <div class="pm__backdrop" id="pm-backdrop"></div>
+    <div class="pm__dialog" role="dialog" aria-modal="true" aria-labelledby="pm-name" tabindex="-1">
+      <div class="pm__bar">
+        <div class="pm__dots" aria-hidden="true"><span class="dot dot--accent"></span><span class="dot"></span><span class="dot"></span></div>
+        <span class="pm__crumb">Work <span aria-hidden="true">/</span> <span id="pm-crumb">vanompp</span></span>
+        <button class="pm__close" id="pm-close" type="button" aria-label="Close project">&times;</button>
+      </div>
+      <div class="pm__scroll" id="pm-scroll" data-scrolls>
+        <div class="pm__media" id="pm-media"></div>
+        <div class="pm__head">
+          <h2 class="pm__name" id="pm-name">vanompp</h2>
+          <p class="pm__desc" id="pm-desc"></p>
+          <div class="pm__stack" id="pm-stack" aria-label="Stack"></div>
+          <div class="pm__actions" id="pm-actions"></div>
+        </div>
+        <div class="pm__chat" id="pm-chat" aria-live="polite"></div>
+        <div class="pm__chips" id="pm-chips" aria-label="Ask about this project"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Invisible Scroll Track (#track: 1000dvh) -->
   <div class="track" id="track" aria-hidden="true"></div>
 
-  <script src="activity.js?v=28" defer></script>
-  <script src="ascii-live.js?v=28" defer></script>
-  <script src="motion.js?v=28" defer></script>
+  <script src="activity.js?v=29" defer></script>
+  <script src="ascii-live.js?v=29" defer></script>
+  <script src="motion.js?v=29" defer></script>
+  <script src="sound.js?v=29" defer></script>
+  <script src="interact.js?v=29" defer></script>
 </body>
 </html>

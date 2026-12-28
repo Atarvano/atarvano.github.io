@@ -102,7 +102,7 @@
   window.addEventListener("wheel", function () { if (scrollAnimId) { cancelAnimationFrame(scrollAnimId); scrollAnimId = null; } }, { passive: true });
   window.addEventListener("touchstart", function () { if (scrollAnimId) { cancelAnimationFrame(scrollAnimId); scrollAnimId = null; } }, { passive: true });
 
-  /* ---- Live Jakarta WIB Clocks & Receipts ---- */
+  /* ---- Live Batam WIB Clocks & Receipts ---- */
   var wibTimeFmt = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false
   });
@@ -118,14 +118,14 @@
   function getWibHM() { return wibTimeFmt.format(new Date()); }
   function tickClocks() {
     var hm = getWibHM();
-    var dtStr = wibDateFmt.format(new Date()) + " · Jakarta WIB";
+    var dtStr = wibDateFmt.format(new Date()) + " · Batam WIB";
     if (lockDateEl) lockDateEl.textContent = dtStr;
     if (lockClockEl && clockCountDone) lockClockEl.textContent = hm;
-    if (chatClock) chatClock.textContent = "Jakarta · " + hm + " WIB";
-    if (stmtWib) stmtWib.textContent = "Jakarta · " + hm + " WIB";
+    if (chatClock) chatClock.textContent = "Batam · " + hm + " WIB";
+    if (stmtWib) stmtWib.textContent = (window.__batamTemp ? window.__batamTemp + " · " : "") + "Batam · " + hm + " WIB";
     if (locClock) locClock.textContent = hm + " WIB";
     var mLoc = document.getElementById("m-loc-clock");
-    if (mLoc) mLoc.textContent = hm + " WIB";
+    if (mLoc) mLoc.textContent = hm;
     if (receipt1) receipt1.textContent = "Read · " + hm + " WIB";
   }
   tickClocks();
@@ -154,7 +154,7 @@
   var introTimers = [];
   var introDone = false;
   var INTRO_CAPS = [
-    "jakarta, id · 6.2° S",
+    "batam, id · 1.1° N",
     "40 public repos · since june 2023",
     "Atarvano"
   ];
@@ -237,8 +237,7 @@
 
   function syncThemeUI(theme) {
     if (cornerLbl) cornerLbl.textContent = theme;
-    if (optDark) optDark.classList.toggle("is-on", theme === "dark");
-    if (optLight) optLight.classList.toggle("is-on", theme === "light");
+    if (inlineBtn) inlineBtn.setAttribute("aria-checked", theme === "light" ? "true" : "false");
   }
   function applyTheme(theme) {
     var r = document.documentElement;
@@ -298,7 +297,7 @@
   var CHAT_QA = {
     who: {
       q: "who are you?",
-      a: "Irvan (@Atarvano). Front end web developer in Jakarta, shipping in public since June 2023."
+      a: "Irvan (@Atarvano). Front end web developer in Batam, shipping in public since June 2023."
     },
     building: {
       q: "what are you building now?",
@@ -328,6 +327,57 @@
     return row;
   }
 
+  /* Stream a reply word by word. Words are laid out up front (visibility hidden),
+     so the bubble never reflows while text appears; only opacity/transform animate. */
+  function streamReply(el, html, logEl) {
+    if (!el) return;
+    var tpl = document.createElement("template");
+    tpl.innerHTML = html;
+    var words = [];
+    function walk(src, dst) {
+      for (var n = src.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3) {
+          var parts = n.nodeValue.split(/(\s+)/);
+          for (var i = 0; i < parts.length; i++) {
+            if (!parts[i]) continue;
+            if (/^\s+$/.test(parts[i])) { dst.appendChild(document.createTextNode(parts[i])); continue; }
+            var w = document.createElement("span");
+            w.className = "sw";
+            w.textContent = parts[i];
+            dst.appendChild(w);
+            words.push(w);
+          }
+        } else if (n.nodeType === 1) {
+          var c = n.cloneNode(false);
+          if (c.tagName === "A" || c.tagName === "BUTTON") { c.classList.add("sw"); words.push(c); dst.appendChild(c); walk(n, c); words = words.filter(function (w) { return w === c || !c.contains(w); }); }
+          else { dst.appendChild(c); walk(n, c); }
+        }
+      }
+    }
+    el.textContent = "";
+    walk(tpl.content, el);
+    el.classList.add("is-streaming");
+    if (REDUCED || !words.length) {
+      words.forEach(function (w) { w.classList.add("is-in"); });
+      el.classList.remove("is-streaming");
+      smoothScrollLog(logEl);
+      return;
+    }
+    var idx = 0, last = 0;
+    var per = Math.max(22, Math.min(30, 900 / words.length));
+    function step(now) {
+      if (!last) last = now;
+      while (idx < words.length && now - last >= per) {
+        words[idx++].classList.add("is-in");
+        last += per;
+      }
+      if (logEl) logEl.scrollTop = logEl.scrollHeight;
+      if (idx < words.length) requestAnimationFrame(step);
+      else el.classList.remove("is-streaming");
+    }
+    requestAnimationFrame(step);
+  }
+
   function appendChatExchange(logEl, receiptEl, userText, replyHtml, compact) {
     if (!logEl) return;
     var vBubble = document.createElement("div");
@@ -350,8 +400,9 @@
       tBubble.innerHTML =
         '<div class="bubble__stack"><div class="bubble__morph">' +
           '<div class="typing-dots" aria-label="Atarvano is typing"><i></i><i></i><i></i></div>' +
-          '<p class="bubble__text imsg-tail-in morph-reply">' + replyHtml + '</p>' +
+          '<p class="bubble__text imsg-tail-in morph-reply"></p>' +
         '</div></div>';
+      var replyEl = tBubble.querySelector(".morph-reply");
       var tRow = createChatRow(tBubble);
       if (receiptEl && receiptEl.parentNode === logEl) logEl.insertBefore(tRow, receiptEl);
       else logEl.appendChild(tRow);
@@ -366,8 +417,8 @@
         var morph = tBubble.querySelector(".bubble__morph");
         if (morph) morph.classList.add("is-replied");
         if (receiptEl) receiptEl.textContent = "Read · " + getWibHM() + " WIB";
-        smoothScrollLog(logEl);
-      }, REDUCED ? 40 : 560);
+        streamReply(replyEl, replyHtml, logEl);
+      }, REDUCED ? 40 : 400);
     }, REDUCED ? 20 : 200);
   }
 
@@ -525,16 +576,34 @@
   /* ---- Real 2-Track Music Player (Gone, Gone, Gone & Ditto) ---- */
   var TRACKS = [
     {
-      title: "Gone, Gone, Gone",
-      sub: "Phillip Phillips · Spider-Man 2",
-      cover: "assets/music/gone-gone-gone.jpg",
-      preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a8/68/21/a86821f1-cf17-28df-f335-9e0d2884c966/mzaf_17505643041428239677.plus.aac.p.m4a"
-    },
-    {
       title: "Ditto",
       sub: "NewJeans · Ditto - Single",
       cover: "assets/music/ditto.jpg",
-      preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/85/72/66/8572665a-d35f-ce5d-43c5-9ae4b69b4b46/mzaf_2317272666428796662.plus.aac.p.m4a"
+      preview: "assets/music/ditto.m4a"
+    },
+    {
+      title: "Wonderwall",
+      sub: "Oasis · (What's the Story) Morning Glory?",
+      cover: "assets/music/wonderwall.jpg",
+      preview: "assets/music/wonderwall.m4a"
+    },
+    {
+      title: "Gone, Gone, Gone",
+      sub: "Phillip Phillips · The Amazing Spider-Man 2",
+      cover: "assets/music/gone-gone-gone.jpg",
+      preview: "assets/music/gone-gone-gone.m4a"
+    },
+    {
+      title: "Release the Cure",
+      sub: "Indecision · Release the Cure",
+      cover: "assets/music/release-the-cure.jpg",
+      preview: "assets/music/release-the-cure.m4a"
+    },
+    {
+      title: "love.",
+      sub: "wave to earth · 0.1 flaws and all.",
+      cover: "assets/music/love.jpg",
+      preview: "assets/music/love.m4a"
     }
   ];
 
@@ -570,6 +639,8 @@
     if (musicTitle) musicTitle.textContent = tr.title;
     if (musicSub) musicSub.textContent = tr.sub;
     if (musicCounter) musicCounter.textContent = "0" + (trackIdx + 1) + " / 0" + TRACKS.length;
+    var dots = document.querySelectorAll("#music-dots i");
+    for (var di = 0; di < dots.length; di++) dots[di].classList.toggle("is-on", di === trackIdx);
     if (musicScrub) musicScrub.value = "0";
     if (musicTime) musicTime.textContent = "00:00";
     audioEl.src = tr.preview;
