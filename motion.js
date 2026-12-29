@@ -778,10 +778,7 @@
       el.style.transform =
         "perspective(1400px) translate3d(0," + ty.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + ") rotateX(" + rx.toFixed(2) + "deg)";
 
-      var blurPx = 0;
-      if (cfg.inBlur && inT < 0.98) blurPx += (1 - inT) * cfg.inBlur * (mob ? 0.5 : 1);
-      if (cfg.outBlur && outT > 0.02) blurPx += outT * cfg.outBlur * (mob ? 0.5 : 1);
-      el.style.filter = blurPx > 0.12 ? "blur(" + blurPx.toFixed(2) + "px)" : "";
+      // Pure compositor-only transform + opacity (no full-viewport filter:blur() re-rasterization)
     } else if (vis > 0.004) {
       el.style.transform = "none";
       el.style.filter = "";
@@ -893,7 +890,7 @@
     });
     if (cVis > 0.004 && !REDUCED) {
       for (var ci = 0; ci < chatInitEls.length; ci++) {
-        var ct = smootherstep(0.01 + ci * 0.009, 0.085 + ci * 0.009, u);
+        var ct = smootherstep(0.00 + ci * 0.006, 0.058 + ci * 0.006, u);
         chatInitEls[ci].style.opacity = ct.toFixed(4);
         chatInitEls[ci].style.transform = "translate3d(0," + lerp(14, 0, ct).toFixed(2) + "px,0) scale(" + lerp(0.96, 1, ct).toFixed(4) + ")";
       }
@@ -915,8 +912,8 @@
         sWords1[i].style.transform = "translate3d(0," + lerp(10, 0, wT).toFixed(2) + "px,0)";
       }
       for (var j = 0; j < sWords2.length; j++) {
-        var w2T = REDUCED ? 1 : smootherstep(0.28 + j * 0.008, 0.35 + j * 0.008, u);
-        sWords2[j].style.opacity = lerp(0.18, 1, w2T).toFixed(4);
+        var w2T = REDUCED ? 1 : smootherstep(0.23 + j * 0.007, 0.305 + j * 0.007, u);
+        sWords2[j].style.opacity = lerp(0.42, 1, w2T).toFixed(4);
         sWords2[j].style.transform = "translate3d(0," + lerp(8, 0, w2T).toFixed(2) + "px,0)";
       }
 
@@ -972,7 +969,7 @@
 
     // 3. Scene 3: Quiet Breath Beat (Overlaps Statement exit -> hands off directly to Folder Burst)
     var bIn = smootherstep(0.47, 0.56, u);
-    var bOut = smootherstep(0.56, 0.65, u);
+    var bOut = smootherstep(0.535, 0.615, u);
     var bVis = applySceneSpatial(SCENES.breath, bIn, bOut, {
       inY: 44, outY: -36,
       inScale: 0.90, outScale: 0.88,

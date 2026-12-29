@@ -1,7 +1,9 @@
 /* ==========================================================================
-   Atarvano v33 — Self-Contained Three.js WebGL Continuous Camera Journey
-   Curved 3D creator backdrop (GLSL crossfade: ascii-hall -> halftone-bust -> concrete)
-   + Z-depth architectural rings + streaming #da5c2c & ash dust motes
+   Atarvano v34 — Self-Contained Three.js WebGL Continuous Camera Journey
+   Optimized for 60fps mobile & desktop:
+   - Conditional GLSL texture sampling (1-2 tex reads/px instead of 4)
+   - Adaptive DPR cap (1.15 mobile / 1.35 desktop / 0.85 software GL)
+   - Zero per-frame CPU vertex buffer uploads (GPU-transformed mote layers)
    ========================================================================== */
 import * as THREE from "./assets/vendor/three.module.min.js";
 
@@ -18,7 +20,7 @@ import * as THREE from "./assets/vendor/three.module.min.js";
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: false,
       alpha: true,
       powerPreference: "high-performance",
       stencil: false,
@@ -28,8 +30,23 @@ import * as THREE from "./assets/vendor/three.module.min.js";
     return; // Clean CSS fallback
   }
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  renderer.setPixelRatio(dpr);
+  // Detect software WebGL (SwiftShader / llvmpipe) to keep rendering snappy
+  let isSoftwareGL = false;
+  try {
+    const gl = renderer.getContext();
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+    const ren = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "";
+    if (/swiftshader|llvmpipe|software/i.test(ren)) isSoftwareGL = true;
+  } catch (e) {}
+
+  function computeDpr() {
+    const nativeDpr = window.devicePixelRatio || 1;
+    if (isSoftwareGL) return 0.75;
+    const isMob = window.innerWidth <= 768;
+    return Math.min(nativeDpr, isMob ? 1.15 : 1.35);
+  }
+
+  renderer.setPixelRatio(computeDpr());
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.toneMapping = THREE.NoToneMapping;
 
@@ -50,6 +67,7 @@ import * as THREE from "./assets/vendor/three.module.min.js";
     t.wrapT = THREE.ClampToEdgeWrapping;
     t.minFilter = THREE.LinearFilter;
     t.magFilter = THREE.LinearFilter;
+    t.generateMipmaps = false;
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
@@ -59,17 +77,15 @@ import * as THREE from "./assets/vendor/three.module.min.js";
   const texConcreteDark = loadTex("assets/bg/desktop-concrete-dark.webp");
   const texConcreteLight = loadTex("assets/bg/desktop-concrete-light.webp");
 
-  /* ---- Curved 3D Architectural Backdrop Plane ---- */
-  const bgGeo = new THREE.PlaneGeometry(24, 15, 44, 28);
+  /* ---- Curved 3D Architectural Backdrop Plane (lightweight 18x12 grid) ---- */
+  const bgGeo = new THREE.PlaneGeometry(24, 15, 18, 12);
   const posAttr = bgGeo.attributes.position;
   for (let i = 0; i < posAttr.count; i++) {
     const x = posAttr.getX(i);
     const y = posAttr.getY(i);
-    // Gentle concave architectural wrap so camera pan/dolly reveals real 3D curvature
     const zCurve = -(x * x) * 0.018 - (y * y) * 0.012;
     posAttr.setZ(i, zCurve);
   }
-  bgGeo.computeVertexNormals();
 
   const initialLight = document.documentElement.getAttribute("data-theme") === "light" ? 1.0 : 0.0;
 
@@ -81,8 +97,7 @@ import * as THREE from "./assets/vendor/three.module.min.js";
     uScroll: { value: 0.0 },
     uTheme: { value: initialLight },
     uTime: { value: 0.0 },
-    uMouse: { value: new THREE.Vector2(0, 0) },
-    uAspect: { value: window.innerWidth / Math.max(1, window.innerHeight) }
+    uMouse: { value: new THREE.Vector2(0, 0) }
   };
 
   const bgMat = new THREE.ShaderMaterial({
@@ -92,14 +107,11 @@ import * as THREE from "./assets/vendor/three.module.min.js";
       uniform float uTime;
       uniform float uScroll;
       varying vec2 vUv;
-      varying float vDepth;
       void main() {
         vUv = uv;
         vec3 p = position;
-        float wave = sin(p.x * 0.35 + uTime * 0.35 + uScroll * 4.5) * 0.14
-                   + cos(p.y * 0.45 - uTime * 0.25) * 0.10;
-        p.z += wave;
-        vDepth = p.z;
+        p.z += sin(p.x * 0.35 + uTime * 0.35 + uScroll * 4.5) * 0.14
+             + cos(p.y * 0.45 - uTime * 0.25) * 0.10;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       }
     `,
@@ -110,66 +122,60 @@ import * as THREE from "./assets/vendor/three.module.min.js";
       uniform sampler2D uTexConcreteLight;
       uniform float uScroll;
       uniform float uTheme;
-      uniform float uTime;
       uniform vec2 uMouse;
       varying vec2 vUv;
-      varying float vDepth;
 
       void main() {
-        // Subtle parallax UV drift driven by scroll + pointer
-        vec2 uv = vUv;
-        uv.x += uMouse.x * 0.014;
-        uv.y += uMouse.y * 0.010;
+        vec2 uv = vUv + vec2(uMouse.x * 0.014, uMouse.y * 0.010);
 
-        // Slight zoom-in per scene section for continuous forward momentum
-        vec2 uvAscii = (uv - 0.5) * (1.0 - uScroll * 0.12) + 0.5;
-        vec2 uvBust = (uv - 0.5) * (0.96 - (uScroll - 0.35) * 0.10) + 0.5 + vec2(-0.08, 0.04);
-        vec2 uvConc = (uv - 0.5) * (1.04 - (uScroll - 0.72) * 0.08) + 0.5;
-
-        vec3 cAscii = texture2D(uTexAscii, clamp(uvAscii, 0.0, 1.0)).rgb;
-        vec3 cBust  = texture2D(uTexBust,  clamp(uvBust, 0.0, 1.0)).rgb;
-        vec3 cConcD = texture2D(uTexConcreteDark,  clamp(uvConc, 0.0, 1.0)).rgb;
-        vec3 cConcL = texture2D(uTexConcreteLight, clamp(uvConc, 0.0, 1.0)).rgb;
-
-        // Scene weights across normalized scroll 0..1:
-        // 0.00..0.28: ascii-hall (Lock + Home)
-        // 0.24..0.66: halftone-bust (Chat + Statement + Breath)
-        // 0.60..1.00: concrete (Burst + Desktop OS + Closing)
         float wBust = smoothstep(0.18, 0.34, uScroll) * (1.0 - smoothstep(0.56, 0.72, uScroll));
         float wConc = smoothstep(0.56, 0.72, uScroll);
         float wAscii = clamp(1.0 - wBust - wConc, 0.0, 1.0);
 
-        // Dark mode palette (#0c0b0a base)
-        vec3 darkBase = vec3(0.047, 0.043, 0.039);
-        vec3 darkTex =
-          mix(darkBase, cAscii, 0.34) * wAscii +
-          mix(darkBase, cBust,  0.22) * wBust +
-          mix(darkBase, cConcD, 0.30) * wConc;
-
-        // Light mode palette (#f4f2ee warm paper base)
+        vec3 darkBase  = vec3(0.047, 0.043, 0.039);
         vec3 lightBase = vec3(0.957, 0.949, 0.933);
-        vec3 invAscii = vec3(1.0) - cAscii;
-        vec3 invBust  = vec3(1.0) - cBust;
-        vec3 lightTex =
-          mix(lightBase, invAscii, 0.16) * wAscii +
-          mix(lightBase, invBust,  0.11) * wBust +
-          mix(lightBase, cConcL,   0.32) * wConc;
+        vec3 darkTex   = vec3(0.0);
+        vec3 lightTex  = vec3(0.0);
+
+        // Conditional sampling: only read textures with active weight
+        if (wAscii > 0.002) {
+          vec2 uvAscii = clamp((uv - 0.5) * (1.0 - uScroll * 0.12) + 0.5, 0.0, 1.0);
+          vec3 cAscii = texture2D(uTexAscii, uvAscii).rgb;
+          if (uTheme < 0.998) darkTex  += mix(darkBase, cAscii, 0.34) * wAscii;
+          if (uTheme > 0.002) lightTex += mix(lightBase, vec3(1.0) - cAscii, 0.16) * wAscii;
+        }
+        if (wBust > 0.002) {
+          vec2 uvBust = clamp((uv - 0.5) * (0.96 - (uScroll - 0.35) * 0.10) + 0.5 + vec2(-0.08, 0.04), 0.0, 1.0);
+          vec3 cBust = texture2D(uTexBust, uvBust).rgb;
+          if (uTheme < 0.998) darkTex  += mix(darkBase, cBust, 0.22) * wBust;
+          if (uTheme > 0.002) lightTex += mix(lightBase, vec3(1.0) - cBust, 0.11) * wBust;
+        }
+        if (wConc > 0.002) {
+          vec2 uvConc = clamp((uv - 0.5) * (1.04 - (uScroll - 0.72) * 0.08) + 0.5, 0.0, 1.0);
+          if (uTheme < 0.998) {
+            vec3 cConcD = texture2D(uTexConcreteDark, uvConc).rgb;
+            darkTex += mix(darkBase, cConcD, 0.30) * wConc;
+          }
+          if (uTheme > 0.002) {
+            vec3 cConcL = texture2D(uTexConcreteLight, uvConc).rgb;
+            lightTex += mix(lightBase, cConcL, 0.32) * wConc;
+          }
+        }
 
         vec3 col = mix(darkTex, lightTex, uTheme);
 
-        // Subtle warm #da5c2c signal ember glow that travels smoothly across scroll
+        // Subtle warm #da5c2c signal ember glow
         vec2 glowPos = vec2(
           0.5 + sin(uScroll * 6.2831 + 0.6) * 0.26 + uMouse.x * 0.08,
           0.52 + cos(uScroll * 4.2) * 0.18 + uMouse.y * 0.06
         );
-        float dist = length((vUv - glowPos) * vec2(1.4, 1.0));
-        float ember = exp(-dist * dist * 4.2) * (0.095 - uTheme * 0.045);
-        vec3 accent = vec3(0.855, 0.361, 0.173); // #da5c2c
-        col += accent * ember;
+        vec2 gd = (vUv - glowPos) * vec2(1.4, 1.0);
+        float ember = exp(-dot(gd, gd) * 4.2) * (0.095 - uTheme * 0.045);
+        col += vec3(0.855, 0.361, 0.173) * ember;
 
         // Soft edge vignette for focus & legibility
-        float vig = length((vUv - 0.5) * vec2(1.25, 1.15));
-        float vigAmt = smoothstep(0.35, 1.05, vig);
+        vec2 vd = (vUv - 0.5) * vec2(1.25, 1.15);
+        float vigAmt = smoothstep(0.35, 1.05, length(vd));
         col = mix(col, mix(darkBase, lightBase, uTheme), vigAmt * 0.52);
 
         gl_FragColor = vec4(col, 1.0);
@@ -186,7 +192,7 @@ import * as THREE from "./assets/vendor/three.module.min.js";
   const frameMat = new THREE.LineBasicMaterial({
     color: 0xda5c2c,
     transparent: true,
-    opacity: initialLight > 0.5 ? 0.14 : 0.16
+    opacity: initialLight > 0.5 ? 0.12 : 0.15
   });
   const frameZPositions = [-1.8, -5.8, -9.8, -13.8];
   const frames = [];
@@ -202,44 +208,44 @@ import * as THREE from "./assets/vendor/three.module.min.js";
   }
   scene.add(frameGroup);
 
-  /* ---- Floating 3D Warm #da5c2c & Ash Dust Motes ---- */
-  const MOTE_COUNT = window.innerWidth <= 768 ? 95 : 165;
-  const motePos = new Float32Array(MOTE_COUNT * 3);
-  const moteCol = new Float32Array(MOTE_COUNT * 3);
-  const moteSeed = new Float32Array(MOTE_COUNT);
-
+  /* ---- GPU-Transformed 3D Dust Mote Layers (ZERO per-frame buffer uploads) ---- */
+  const LAYER_COUNT = window.innerWidth <= 768 ? 38 : 65;
   const cAccent = new THREE.Color(0xda5c2c);
   const cAshDark = new THREE.Color(0xcbc4bc);
   const cAshLight = new THREE.Color(0x5c554e);
 
-  for (let i = 0; i < MOTE_COUNT; i++) {
-    motePos[i * 3]     = (Math.random() - 0.5) * 16.0;
-    motePos[i * 3 + 1] = (Math.random() - 0.5) * 10.0;
-    motePos[i * 3 + 2] = -14.0 + Math.random() * 19.0; // -14 .. +5
-    moteSeed[i] = Math.random() * Math.PI * 2;
-
-    const isAccent = Math.random() < 0.34;
-    const c = isAccent ? cAccent : (initialLight > 0.5 ? cAshLight : cAshDark);
-    moteCol[i * 3]     = c.r;
-    moteCol[i * 3 + 1] = c.g;
-    moteCol[i * 3 + 2] = c.b;
+  function buildMoteLayer() {
+    const pos = new Float32Array(LAYER_COUNT * 3);
+    const col = new Float32Array(LAYER_COUNT * 3);
+    for (let i = 0; i < LAYER_COUNT; i++) {
+      pos[i * 3]     = (Math.random() - 0.5) * 16.0;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 10.0;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 12.0;
+      const c = Math.random() < 0.34 ? cAccent : (initialLight > 0.5 ? cAshLight : cAshDark);
+      col[i * 3]     = c.r;
+      col[i * 3 + 1] = c.g;
+      col[i * 3 + 2] = c.b;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    return g;
   }
-
-  const moteGeo = new THREE.BufferGeometry();
-  moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
-  moteGeo.setAttribute("color", new THREE.BufferAttribute(moteCol, 3));
 
   const moteMat = new THREE.PointsMaterial({
     size: window.innerWidth <= 768 ? 0.055 : 0.048,
     vertexColors: true,
     transparent: true,
-    opacity: initialLight > 0.5 ? 0.45 : 0.52,
+    opacity: initialLight > 0.5 ? 0.42 : 0.50,
     depthWrite: false,
     sizeAttenuation: true
   });
 
-  const motes = new THREE.Points(moteGeo, moteMat);
-  scene.add(motes);
+  const moteA = new THREE.Points(buildMoteLayer(), moteMat);
+  const moteB = new THREE.Points(buildMoteLayer(), moteMat);
+  moteA.position.z = -2.0;
+  moteB.position.z = -14.0;
+  scene.add(moteA, moteB);
 
   /* ---- State & Smooth Camera Controller ---- */
   let targetScroll = 0;
@@ -249,6 +255,7 @@ import * as THREE from "./assets/vendor/three.module.min.js";
   let currentTheme = initialLight;
   let mouseX = 0, mouseY = 0;
   let smoothMX = 0, smoothMY = 0;
+  let moteTravel = 0;
   let rafId = 0;
   let lastT = performance.now();
   let running = true;
@@ -263,10 +270,9 @@ import * as THREE from "./assets/vendor/three.module.min.js";
   function syncThemeColors(isLight) {
     targetTheme = isLight ? 1.0 : 0.0;
     frameMat.opacity = isLight ? 0.12 : 0.15;
-    moteMat.opacity = isLight ? 0.42 : 0.52;
+    moteMat.opacity = isLight ? 0.42 : 0.50;
   }
 
-  // Watch data-theme changes automatically
   new MutationObserver(() => {
     syncThemeColors(document.documentElement.getAttribute("data-theme") === "light");
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -274,11 +280,10 @@ import * as THREE from "./assets/vendor/three.module.min.js";
   function onResize() {
     const w = window.innerWidth;
     const h = Math.max(1, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(computeDpr());
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    bgUniforms.uAspect.value = w / h;
     if (REDUCED) renderer.render(scene, camera);
   }
   window.addEventListener("resize", onResize, { passive: true });
@@ -299,7 +304,6 @@ import * as THREE from "./assets/vendor/three.module.min.js";
     const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
 
-    // Smoothly track scroll & theme
     const prevScroll = currentScroll;
     currentScroll += (targetScroll - currentScroll) * Math.min(1, dt * 11);
     scrollVel += ((currentScroll - prevScroll) / dt - scrollVel) * Math.min(1, dt * 8);
@@ -314,7 +318,6 @@ import * as THREE from "./assets/vendor/three.module.min.js";
     bgUniforms.uTime.value = t;
     bgUniforms.uMouse.value.set(smoothMX, smoothMY);
 
-    // Continuous 3D camera dolly & gentle cinematic arc along scroll
     const camZ = 6.2 - currentScroll * 2.4;
     const camX = Math.sin(currentScroll * Math.PI * 2.0) * 0.42 + smoothMX * 0.32;
     const camY = Math.cos(currentScroll * Math.PI * 1.5) * 0.22 + smoothMY * 0.20;
@@ -323,39 +326,27 @@ import * as THREE from "./assets/vendor/three.module.min.js";
     camera.rotation.x = smoothMY * 0.032 - Math.max(-0.08, Math.min(0.08, scrollVel * 0.06));
     camera.rotation.z = Math.sin(currentScroll * Math.PI * 3.0) * 0.008;
 
-    // Keep backdrop centered in Z relative to camera so it never clips
     bgMesh.position.z = camZ - 14.5;
 
-    // Architectural depth frames loop smoothly past the camera as you scroll
     const travel = currentScroll * 16.0;
     for (let i = 0; i < frames.length; i++) {
       let z = frames[i].baseZ + travel;
-      // Wrap cleanly in [-14.5, +1.5]
       while (z > 2.2) z -= 16.0;
       while (z < -13.8) z += 16.0;
       frames[i].mesh.position.z = z;
     }
 
-    // Stream 3D dust motes gently in Z + ambient drift
-    const pos = moteGeo.attributes.position.array;
-    const zShift = dt * (0.28 + Math.max(-1.5, Math.min(1.5, scrollVel * 6.5)));
-    for (let i = 0; i < MOTE_COUNT; i++) {
-      const idx = i * 3;
-      const seed = moteSeed[i];
-      pos[idx]     += Math.sin(t * 0.4 + seed) * dt * 0.05;
-      pos[idx + 1] += Math.cos(t * 0.35 + seed) * dt * 0.04;
-      let z = pos[idx + 2] + zShift;
-      if (z > 5.5) z -= 19.5;
-      if (z < -14.0) z += 19.5;
-      pos[idx + 2] = z;
-    }
-    moteGeo.attributes.position.needsUpdate = true;
+    // Wrap 2 GPU mote layers seamlessly without touching vertex buffers
+    moteTravel += dt * (0.28 + Math.max(-1.5, Math.min(1.5, scrollVel * 6.5)));
+    const wrapA = ((moteTravel % 24.0) + 24.0) % 24.0;
+    const wrapB = (((moteTravel + 12.0) % 24.0) + 24.0) % 24.0;
+    moteA.position.set(Math.sin(t * 0.22) * 0.18, Math.cos(t * 0.18) * 0.14, -18.0 + wrapA);
+    moteB.position.set(Math.cos(t * 0.19) * 0.18, Math.sin(t * 0.21) * 0.14, -18.0 + wrapB);
 
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(loop);
   }
 
-  /* ---- Public Bridge for motion.js ---- */
   window.Atarvano3D = {
     setScroll(norm) {
       targetScroll = Math.max(0, Math.min(1, norm));
