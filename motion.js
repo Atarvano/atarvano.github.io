@@ -742,33 +742,58 @@
     { x:  240, y:  190, r:   6 }
   ];
 
-  /* ---- Continuous Depth Helper (Zero Abrupt Visibility / Pointer Flips) ---- */
-  function applySceneContinuous(el, inT, outT) {
+  /* ---- v33 Spatial 3D Scene Handoff Helper (Zero Dead Blank Gaps) ---- */
+  var lockTopEl = lockScreen ? lockScreen.querySelector(".lock-screen__top") : null;
+  var lockAvatarEl = document.getElementById("lock-avatar");
+  var lockBottomEl = lockScreen ? lockScreen.querySelector(".lock-screen__bottom") : null;
+
+  function applySceneSpatial(el, inT, outT, cfg) {
     if (!el) return 0;
-    var vis = inT * (1 - outT);
+    // Overlapping eased visibility curve so outgoing & incoming scenes stay physically connected
+    var inOp = smootherstep(0.0, 0.72, inT);
+    var outOp = 1 - smootherstep(0.28, 1.0, outT);
+    var vis = inOp * outOp;
     el.style.opacity = vis.toFixed(4);
-    el.style.visibility = vis > 0.005 ? "visible" : "hidden";
-    var interactive = vis > 0.35;
+    el.style.visibility = vis > 0.004 ? "visible" : "hidden";
+    var interactive = vis > 0.45 && inT > 0.55 && outT < 0.35;
     el.style.pointerEvents = interactive ? "auto" : "none";
     el.inert = !interactive;
     el.setAttribute("data-active", interactive ? "true" : "false");
 
-    if (vis > 0.005 && !REDUCED) {
-      var ty = lerp(26, 0, inT) - outT * 22;
-      var sc = lerp(0.965, 1, inT) * lerp(1, 0.955, outT);
-      el.style.transform = "translate3d(0," + ty.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + ")";
-    } else if (vis > 0.005) {
+    if (vis > 0.004 && !REDUCED) {
+      var mob = VW <= 768;
+      var tiltScale = mob ? 0.42 : 1.0;
+      var yScale = mob ? 0.62 : 1.0;
+
+      // Settled plateau: identity transform & zero filter so interactive widgets stay razor-sharp
+      if (inT >= 0.999 && outT <= 0.001) {
+        el.style.transform = "none";
+        el.style.filter = "";
+        return vis;
+      }
+
+      var ty = lerp(cfg.inY * yScale, 0, inT) + lerp(0, cfg.outY * yScale, outT);
+      var sc = lerp(cfg.inScale, 1, inT) * lerp(1, cfg.outScale, outT);
+      var rx = (lerp(cfg.inRx, 0, inT) + lerp(0, cfg.outRx, outT)) * tiltScale;
+      el.style.transform =
+        "perspective(1400px) translate3d(0," + ty.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + ") rotateX(" + rx.toFixed(2) + "deg)";
+
+      var blurPx = 0;
+      if (cfg.inBlur && inT < 0.98) blurPx += (1 - inT) * cfg.inBlur * (mob ? 0.5 : 1);
+      if (cfg.outBlur && outT > 0.02) blurPx += outT * cfg.outBlur * (mob ? 0.5 : 1);
+      el.style.filter = blurPx > 0.12 ? "blur(" + blurPx.toFixed(2) + "px)" : "";
+    } else if (vis > 0.004) {
       el.style.transform = "none";
+      el.style.filter = "";
     }
     return vis;
   }
 
   /* ---- 60fps Critically-Damped Liquid Scroll Loop ---- */
-  var cameraSpring = TOUCH ? new CriticallyDampedSpring(0, 190, 27.6, 1) : new CriticallyDampedSpring(0, 52, 14.5, 1);
+  var cameraSpring = TOUCH ? new CriticallyDampedSpring(0, 190, 27.6, 1) : new CriticallyDampedSpring(0, 72, 17.0, 1);
   var folderBreath = new CriticallyDampedSpring(1, 90, 19, 1);
   var lastGathered = 0;
   var lastTime = performance.now();
-
 
   var folderCX = 0, folderCY = 0;
   function measureLayout() {
@@ -784,17 +809,19 @@
   var stickers = Array.prototype.slice.call(document.querySelectorAll("#home-stickers .sticker"));
   function updateHomeStickers(camP, hIn, hOut) {
     if (REDUCED) return;
-    var drift = (1 - hIn) * 26 + hOut * 70;
+    var drift = (1 - hIn) * 38 + hOut * 88;
+    var tilt = ((1 - hIn) * -6 + hOut * 9);
     for (var i = 0; i < stickers.length; i++) {
       var st = stickers[i];
       var px = parseFloat(st.getAttribute("data-px") || "0");
       var py = parseFloat(st.getAttribute("data-py") || "0");
       st.style.setProperty("--sx", (px * drift).toFixed(2) + "px");
-      st.style.setProperty("--sy", (py * drift).toFixed(2) + "px");
+      st.style.setProperty("--sy", (py * drift - hOut * 24).toFixed(2) + "px");
+      st.style.setProperty("--srot", (px * tilt).toFixed(2) + "deg");
     }
   }
-  var HOME_U = 1.60 / MAX_P;
-  var CHAT_U = (1.25 + SHIFT_P) / MAX_P;
+  var HOME_U = 1.42 / MAX_P;
+  var CHAT_U = (1.10 + SHIFT_P) / MAX_P;
   var DESK_U = (0.79 * 9 + SHIFT_P) / MAX_P;
 
   function tick(now) {
@@ -812,55 +839,85 @@
     else { cameraSpring.target = rawP; cameraSpring.step(dt); }
 
     var camP = cameraSpring.x;
+    var normScroll = clamp(camP / MAX_P, 0, 1);
     var u = clamp((camP - SHIFT_P) / 9, 0, 1);
-    if (progEl) progEl.style.transform = "scaleX(" + clamp(camP / MAX_P, 0, 1).toFixed(4) + ")";
+    if (progEl) progEl.style.transform = "scaleX(" + normScroll.toFixed(4) + ")";
 
-    // 0. Lock Screen: 100% Continuous Scroll-Driven Glide
+    // Feed continuous 3D camera journey in Three.js
+    if (window.Atarvano3D && typeof window.Atarvano3D.setScroll === "function") {
+      window.Atarvano3D.setScroll(normScroll);
+    }
+
+    // 0. Lock Screen -> Home Hero: Spatial Zoom-Through & Pill Morph Handoff
     if (lockScreen && introDone) {
-      var uLock = clamp(camP / 9, 0, 1);
-      var lOut = smootherstep(0.00, 0.105, uLock);
-      var lVis = 1 - lOut;
+      if (camP > 0.005) lockScreen.style.transition = "none";
+      var lOut = smootherstep(0.00, 0.92, camP);
+      var lVis = 1 - smootherstep(0.22, 0.92, camP);
       lockScreen.style.opacity = lVis.toFixed(4);
-      lockScreen.style.visibility = lVis > 0.005 ? "visible" : "hidden";
-      lockScreen.style.pointerEvents = lVis > 0.35 ? "auto" : "none";
+      lockScreen.style.visibility = lVis > 0.004 ? "visible" : "hidden";
+      lockScreen.style.pointerEvents = lVis > 0.4 ? "auto" : "none";
       if (!REDUCED) {
-        lockScreen.style.transform = "translate3d(0," + (-lOut * 100).toFixed(2) + "%,0) scale(" + lerp(1, 0.94, lOut).toFixed(4) + ")";
+        if (lOut <= 0.001) {
+          lockScreen.style.transform = "none";
+          if (lockTopEl) lockTopEl.style.transform = "";
+          if (lockAvatarEl) lockAvatarEl.style.transform = "";
+          if (lockBottomEl) lockBottomEl.style.transform = "";
+        } else {
+          lockScreen.style.transform = "perspective(1400px) scale(" + lerp(1, 1.06, lOut).toFixed(4) + ")";
+          if (lockTopEl) lockTopEl.style.transform = "translate3d(0," + (-lOut * 78).toFixed(1) + "px,0) scale(" + lerp(1, 1.14, lOut).toFixed(4) + ")";
+          if (lockAvatarEl) lockAvatarEl.style.transform = "translate3d(0," + (-lOut * 46).toFixed(1) + "px,0) scale(" + lerp(1, 0.78, lOut).toFixed(4) + ")";
+          if (lockBottomEl) lockBottomEl.style.transform = "translate3d(0," + (-lOut * 36).toFixed(1) + "px,0) scale(" + lerp(1, 1.16, lOut).toFixed(4) + ")";
+        }
       }
     }
 
+    // 0b. Home Hero: Rises from Z-depth with blur-to-sharp, exits by flying past camera into Chat
+    var hIn = smootherstep(0.22, 1.05, camP);
+    var hOut = smootherstep(1.75, 2.55, camP);
+    var hVis = applySceneSpatial(SCENES.home, hIn, hOut, {
+      inY: 54, outY: -56,
+      inScale: 0.87, outScale: 1.15,
+      inRx: 10, outRx: -8,
+      inBlur: 7, outBlur: 5
+    });
+    if (hVis > 0.004) updateHomeStickers(camP, hIn, hOut);
 
-    // 0b. Home hero, between the lock screen and the chat
-    var hIn = smootherstep(0.62, 1.25, camP);
-    var hOut = smootherstep(1.95, 2.55, camP);
-    var hVis = applySceneContinuous(SCENES.home, hIn, hOut);
-    if (hVis > 0.005) updateHomeStickers(camP, hIn, hOut);
-
-    // 1. Scene 1: iMessage Intro
-    var cIn = smootherstep(0.02, 0.115, u);
-    var cOut = smootherstep(0.16, 0.25, u);
-    var cVis = applySceneContinuous(SCENES.chat, cIn, cOut);
-    if (cVis > 0.005 && !REDUCED) {
+    // 1. Scene 1: iMessage Intro (Overlaps Home exit, recedes backward into Statement)
+    var cIn = smootherstep(1.85, 2.65, camP);
+    var cOut = smootherstep(0.14, 0.24, u);
+    var cVis = applySceneSpatial(SCENES.chat, cIn, cOut, {
+      inY: 64, outY: -46,
+      inScale: 0.88, outScale: 0.86,
+      inRx: 10, outRx: 8,
+      inBlur: 4, outBlur: 3
+    });
+    if (cVis > 0.004 && !REDUCED) {
       for (var ci = 0; ci < chatInitEls.length; ci++) {
-        var ct = smootherstep(0.03 + ci * 0.010, 0.10 + ci * 0.010, u);
+        var ct = smootherstep(0.01 + ci * 0.009, 0.085 + ci * 0.009, u);
         chatInitEls[ci].style.opacity = ct.toFixed(4);
-        chatInitEls[ci].style.transform = "translate3d(0," + lerp(12, 0, ct).toFixed(2) + "px,0)";
+        chatInitEls[ci].style.transform = "translate3d(0," + lerp(14, 0, ct).toFixed(2) + "px,0) scale(" + lerp(0.96, 1, ct).toFixed(4) + ")";
       }
     }
 
-    // 2. Scene 2: Word-by-Word Statement + Bezier Tool Arcs
-    var sIn = smootherstep(0.18, 0.28, u);
-    var sOut = smootherstep(0.48, 0.57, u);
-    var sVis = applySceneContinuous(SCENES.statement, sIn, sOut);
-    if (sVis > 0.005) {
+    // 2. Scene 2: Word-by-Word Statement + Bezier Tool Arcs (Rises in front of receding Chat)
+    var sIn = smootherstep(0.15, 0.26, u);
+    var sOut = smootherstep(0.46, 0.56, u);
+    var sVis = applySceneSpatial(SCENES.statement, sIn, sOut, {
+      inY: 48, outY: -42,
+      inScale: 1.08, outScale: 1.12,
+      inRx: -7, outRx: -6,
+      inBlur: 4, outBlur: 4
+    });
+    if (sVis > 0.004) {
       for (var i = 0; i < sWords1.length; i++) {
-        var wT = REDUCED ? 1 : smootherstep(0.20 + i * 0.014, 0.275 + i * 0.014, u);
-        sWords1[i].style.opacity = lerp(0.16, 1, wT).toFixed(4);
-        sWords1[i].style.transform = "translate3d(0," + lerp(8, 0, wT).toFixed(2) + "px,0)";
+        var wT = REDUCED ? 1 : smootherstep(0.18 + i * 0.013, 0.255 + i * 0.013, u);
+        sWords1[i].style.opacity = lerp(0.18, 1, wT).toFixed(4);
+        sWords1[i].style.transform = "translate3d(0," + lerp(10, 0, wT).toFixed(2) + "px,0)";
       }
       for (var j = 0; j < sWords2.length; j++) {
-        var w2T = REDUCED ? 1 : smootherstep(0.30 + j * 0.008, 0.37 + j * 0.008, u);
-        sWords2[j].style.opacity = lerp(0.16, 1, w2T).toFixed(4);
-        sWords2[j].style.transform = "translate3d(0," + lerp(6, 0, w2T).toFixed(2) + "px,0)";
+        var w2T = REDUCED ? 1 : smootherstep(0.28 + j * 0.008, 0.35 + j * 0.008, u);
+        sWords2[j].style.opacity = lerp(0.18, 1, w2T).toFixed(4);
+        sWords2[j].style.transform = "translate3d(0," + lerp(8, 0, w2T).toFixed(2) + "px,0)";
       }
 
       var targetX = 0, targetY = 0;
@@ -868,8 +925,8 @@
         targetX = folderCX - VW / 2;
         targetY = folderCY - VH / 2;
       }
-      var spreadX = VW < 760 ? clamp((VW - 96) / 760, 0.34, 0.48) : clamp(VW / 1280, 0.72, 1.06);
-      var spreadY = VW < 760 ? 0.76 : 1.0;
+      var spreadX = Math.min(1, VW / 1180);
+      var spreadY = Math.min(1, VH / 780);
       var gathered = 0;
 
       for (var ti = 0; ti < gatherTools.length; ti++) {
@@ -885,8 +942,8 @@
         }
         var rot = parseFloat(el.getAttribute("data-rot") || "0");
 
-        var enterT = REDUCED ? 1 : smootherstep(0.27 + ti * 0.011, 0.345 + ti * 0.011, u);
-        var gathT = REDUCED ? 0 : smootherstep(0.38 + ti * 0.010, 0.475 + ti * 0.010, u);
+        var enterT = REDUCED ? 1 : smootherstep(0.25 + ti * 0.011, 0.33 + ti * 0.011, u);
+        var gathT = REDUCED ? 0 : smootherstep(0.37 + ti * 0.010, 0.465 + ti * 0.010, u);
         if (gathT >= 0.86) gathered++;
 
         var ctrlX = (ox + targetX) * 0.5 + (ti % 2 === 0 ? -44 : 44);
@@ -913,32 +970,42 @@
       }
     }
 
-    // 3. Scene 3: Quiet Breath Beat
-    var bIn = smootherstep(0.50, 0.585, u);
-    var bOut = smootherstep(0.585, 0.665, u);
-    var bVis = applySceneContinuous(SCENES.breath, bIn, bOut);
-    if (bVis > 0.005 && !REDUCED) {
+    // 3. Scene 3: Quiet Breath Beat (Overlaps Statement exit -> hands off directly to Folder Burst)
+    var bIn = smootherstep(0.47, 0.56, u);
+    var bOut = smootherstep(0.56, 0.65, u);
+    var bVis = applySceneSpatial(SCENES.breath, bIn, bOut, {
+      inY: 44, outY: -36,
+      inScale: 0.90, outScale: 0.88,
+      inRx: 7, outRx: 6,
+      inBlur: 3, outBlur: 3
+    });
+    if (bVis > 0.004 && !REDUCED) {
       for (var bi0 = 0; bi0 < breathBubbles.length; bi0++) {
-        var bt = smootherstep(0.505 + bi0 * 0.020, 0.575 + bi0 * 0.020, u);
+        var bt = smootherstep(0.48 + bi0 * 0.018, 0.555 + bi0 * 0.018, u);
         breathBubbles[bi0].style.opacity = bt.toFixed(4);
         breathBubbles[bi0].style.transform = "translate3d(0," + lerp(16, 0, bt).toFixed(2) + "px,0) scale(" + lerp(0.94, 1, bt).toFixed(4) + ")";
       }
     }
 
-    // 4A. Scene 4A: 3D Folder Burst
-    var fIn = smootherstep(0.59, 0.665, u);
-    var fOpen = smootherstep(0.615, 0.72, u);
-    var fOut = smootherstep(0.68, 0.765, u);
-    var fVis = applySceneContinuous(SCENES.burst, fIn, fOut);
-    if (fVis > 0.005) {
-      if (burstFolder) burstFolder.style.transform = "scale(" + (lerp(0.86, 1, fIn) * lerp(1, 1.28, fOut)).toFixed(4) + ")";
-      if (burstFlap) burstFlap.style.transform = "rotateX(" + (-fOpen * 58).toFixed(2) + "deg)";
+    // 4A. Scene 4A: 3D Folder Burst (Explodes forward into Desktop OS)
+    var fIn = smootherstep(0.56, 0.64, u);
+    var fOpen = smootherstep(0.59, 0.71, u);
+    var fOut = smootherstep(0.66, 0.75, u);
+    var fVis = applySceneSpatial(SCENES.burst, fIn, fOut, {
+      inY: 42, outY: -20,
+      inScale: 0.84, outScale: 1.38,
+      inRx: 10, outRx: -8,
+      inBlur: 3, outBlur: 4
+    });
+    if (fVis > 0.004) {
+      if (burstFolder) burstFolder.style.transform = "scale(" + (lerp(0.86, 1, fIn) * lerp(1, 1.32, fOut)).toFixed(4) + ")";
+      if (burstFlap) burstFlap.style.transform = "rotateX(" + (-fOpen * 62).toFixed(2) + "deg)";
       var bSpread = VW <= 768 ? 0.34 : (VW < 760 ? 0.5 : 1.0);
-      var bDepth = VW <= 768 ? 120 : 520;
+      var bDepth = VW <= 768 ? 140 : 540;
       for (var bi = 0; bi < burstCards.length; bi++) {
         var bv = BURST_VECS[bi] || BURST_VECS[0];
-        var loc = smootherstep(0.62 + bi * 0.008, 0.73 + bi * 0.008, u);
-        var op = smootherstep(0.0, 0.25, loc) * (1 - smootherstep(0.68, 1.0, loc));
+        var loc = smootherstep(0.60 + bi * 0.008, 0.72 + bi * 0.008, u);
+        var op = smootherstep(0.0, 0.22, loc) * (1 - smootherstep(0.70, 1.0, loc));
         burstCards[bi].style.opacity = (op * fVis).toFixed(4);
         burstCards[bi].style.transform =
           "translate(-50%,-50%) translate3d(" + (bv.x * bSpread * loc).toFixed(2) + "px," +
@@ -947,25 +1014,43 @@
       }
     }
 
-    // 4B. Scene 4B: Axiom OS Desktop + Continuous Staggered Widgets
-    var dIn = smootherstep(0.67, 0.775, u);
-    var dOut = smootherstep(0.835, 0.925, u);
-    var dVis = applySceneContinuous(SCENES.desktop, dIn, dOut);
-    if (dVis > 0.005 && !REDUCED) {
+    // 4B. Scene 4B: Axiom OS Desktop (3D Perspective Pitch-Up Reveal -> Recessed Card Exit)
+    var dIn = smootherstep(0.65, 0.76, u);
+    var dOut = smootherstep(0.83, 0.93, u);
+    var dVis = applySceneSpatial(SCENES.desktop, dIn, dOut, {
+      inY: 52, outY: -44,
+      inScale: 0.90, outScale: 0.85,
+      inRx: 12, outRx: 8,
+      inBlur: 4, outBlur: 3
+    });
+    if (dVis > 0.004 && !REDUCED) {
       for (var wi = 0; wi < deskWidgets.length; wi++) {
         var wEl = deskWidgets[wi];
         if (!wEl) continue;
-        var wt = smootherstep(0.675 + wi * 0.016, 0.755 + wi * 0.016, u);
-        wEl.style.opacity = wt.toFixed(4);
-        wEl.style.transform = "translate3d(0," + lerp(24, 0, wt).toFixed(2) + "px,0) scale(" + lerp(0.96, 1, wt).toFixed(4) + ")";
+        var wt = smootherstep(0.66 + wi * 0.015, 0.745 + wi * 0.015, u);
+        var isDock = wEl === genieDock;
+        if (wt >= 0.999) {
+          wEl.style.opacity = "1";
+          wEl.style.transform = "";
+        } else {
+          wEl.style.opacity = wt.toFixed(4);
+          wEl.style.transform = isDock
+            ? "translate3d(0," + lerp(42, 0, wt).toFixed(2) + "px,0) scale(" + lerp(0.94, 1, wt).toFixed(4) + ")"
+            : "translate3d(0," + lerp(28, 0, wt).toFixed(2) + "px,0) scale(" + lerp(0.95, 1, wt).toFixed(4) + ")";
+        }
       }
     }
 
-    // 5. Scene 5: Full-Circle Closing
-    var ctIn = smootherstep(0.855, 0.955, u);
-    applySceneContinuous(SCENES.contact, ctIn, 0);
+    // 5. Scene 5: Full-Circle Closing (Glides forward over receding Desktop OS card)
+    var ctIn = smootherstep(0.84, 0.94, u);
+    applySceneSpatial(SCENES.contact, ctIn, 0, {
+      inY: 58, outY: 0,
+      inScale: 0.90, outScale: 1,
+      inRx: -7, outRx: 0,
+      inBlur: 3, outBlur: 0
+    });
 
-    if (sVis <= 0.005) folderBreath.step(dt);
+    if (sVis <= 0.004) folderBreath.step(dt);
 
     var camSettled = Math.abs(cameraSpring.target - cameraSpring.x) < 0.0001 && Math.abs(cameraSpring.v) < 0.0001;
     var folderSettled = Math.abs(1 - folderBreath.x) < 0.0005 && Math.abs(folderBreath.v) < 0.0005;

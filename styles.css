@@ -3578,3 +3578,68 @@ code, kbd {
   .lock-avatar, .notif-pill, .sticky.is-new, .focus-vinyl.is-spin img { animation: none !important; }
   .lock-avatar { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
+
+
+/* ==========================================================================
+   v33: THREE.JS WEBGL BACKDROP + CONTINUOUS 3D SPATIAL SCROLL TRANSITIONS
+   ========================================================================== */
+.bg3d {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+html.has-bg3d body {
+  background: var(--bg);
+}
+html.has-bg3d .stage {
+  background: transparent;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  z-index: 1;
+}
+html.has-bg3d .scene {
+  transform-origin: center center;
+  backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+}
+html.has-bg3d .lock-screen {
+  background: transparent;
+  z-index: 40;
+}
+html.has-bg3d .lock-screen__photo {
+  opacity: 0.14;
+}
+:root[data-theme="light"].has-bg3d .lock-screen__photo {
+  opacity: 0.08;
+}
+html.has-bg3d .scene--home {
+  background: transparent;
+}
+html.has-bg3d .statement__photo {
+  opacity: 0.06;
+}
+html.has-bg3d .scene--desktop .desk-wall {
+  background: transparent !important;
+  opacity: 1;
+}
+html.has-bg3d .scene--desktop .desk-wall::after {
+  background: #0c0b0a;
+  opacity: 0.42;
+}
+:root[data-theme="light"].has-bg3d .scene--desktop .desk-wall::after {
+  background: #f4f2ee;
+  opacity: 0.46;
+}
+@media (max-width: 768px) {
+  html.has-bg3d .stage {
+    perspective: 1100px;
+  }
+  html.has-bg3d .scene--desktop .desk-wall::after {
+    opacity: 0.56;
+  }
+}
