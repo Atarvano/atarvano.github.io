@@ -862,8 +862,8 @@
         } else {
           lockScreen.style.transform = "perspective(1400px) scale(" + lerp(1, 1.06, lOut).toFixed(4) + ")";
           if (lockTopEl) lockTopEl.style.transform = "translate3d(0," + (-lOut * 78).toFixed(1) + "px,0) scale(" + lerp(1, 1.14, lOut).toFixed(4) + ")";
-          if (lockAvatarEl) lockAvatarEl.style.transform = "translate3d(0," + (-lOut * 46).toFixed(1) + "px,0) scale(" + lerp(1, 0.78, lOut).toFixed(4) + ")";
-          if (lockBottomEl) lockBottomEl.style.transform = "translate3d(0," + (-lOut * 36).toFixed(1) + "px,0) scale(" + lerp(1, 1.16, lOut).toFixed(4) + ")";
+          if (lockAvatarEl) lockAvatarEl.style.transform = "translate(-50%,-50%) translate3d(0," + (-lOut * 46).toFixed(1) + "px,0) scale(" + lerp(1, 0.78, lOut).toFixed(4) + ")";
+          if (lockBottomEl) lockBottomEl.style.transform = "translateX(-50%) translate3d(0," + (-lOut * 36).toFixed(1) + "px,0) scale(" + lerp(1, 1.05, lOut).toFixed(4) + ")";
         }
       }
     }
